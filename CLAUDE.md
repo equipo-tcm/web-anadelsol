@@ -15,6 +15,7 @@ Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA
 ## Stack
 - Astro, salida estática, sin depender de JavaScript para el contenido. JavaScript solo para: aviso de cookies, menú móvil y movimiento (aparición y paralaje).
 - Cloudflare Workers (archivos estáticos + `worker/index.ts`) con Workers Builds desde GitHub.
+- Ramas que no son `main`: Worker Previews (`npx wrangler preview`), cada una con su URL y su configuración (bloque `previews` de `wrangler.jsonc`). Los secretos de las Previews se guardan aparte de los de producción.
 - `worker/index.ts`: 301 a la URL canónica (`https://anadelsol.es`, sin www, sin barra final, sin `.html`, en minúsculas), redirecciones de la web antigua, `X-Robots-Tag: noindex` fuera de anadelsol.es y 404 de verdad.
 
 ## Dónde está cada cosa
@@ -33,7 +34,7 @@ Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA
 ## Versiones
 | Versión | Rama | Para qué |
 |---|---|---|
-| Desarrollo | `desarrollo` | Vista previa de Cloudflare. Barra ámbar arriba y siempre `noindex` |
+| Desarrollo | `desarrollo` | Worker Preview de Cloudflare (`npx wrangler preview`). Barra ámbar arriba y siempre `noindex` |
 | Producción | `main` | Solo lo que Jorge aprueba. Sin barra |
 
 ## Reglas de trabajo

@@ -1,6 +1,9 @@
 // Despliegue en Cloudflare Workers (archivos estáticos + Worker), igual que web-tcm.
-// Workers Builds ejecuta `npm run build` y después `npx wrangler deploy` (main) o `npx wrangler versions upload` (otras ramas).
-// Producción = rama main. Desarrollo = rama desarrollo (URL de vista previa, siempre con noindex).
+// Workers Builds ejecuta `npm run build` y después `npx wrangler deploy` (main, producción) o `npx wrangler preview`
+// (otras ramas: Worker Previews, cada rama con su propia URL, variables, secretos y bindings).
+// Producción = rama main. Desarrollo = rama desarrollo (Preview «desarrollo», siempre con noindex).
+// Los secretos (Brevo, Stripe… cuando lleguen los formularios) no van aquí: se guardan en Cloudflare, y los de las
+// Previews van aparte de los de producción (configuración base de Previews).
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "web-anadelsol",
@@ -14,5 +17,6 @@
 		"not_found_handling": "404-page"
 	},
 	"observability": { "enabled": true },
-	"preview_urls": true
+	// Ajustes de las Previews (ramas que no son main). Vacío: mismos ajustes que producción, sin secretos.
+	"previews": {}
 }
