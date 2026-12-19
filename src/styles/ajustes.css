@@ -168,3 +168,4 @@ body.con-barra #sobre-mi { scroll-margin-top: 172px; }
 	#contenido.pt-28,
 	#contenido.pt-36 { padding-top: 128px; }
 }
+.cl-error[hidden] { display: none; }

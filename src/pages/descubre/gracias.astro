@@ -1,0 +1,45 @@
+---
+/** Tras dejar el email. Sin indexar. Dispara Lead (píxel, si hay consentimiento) y lead_cartas (dataLayer) solo si llega desde el formulario (?ok). */
+import Base from '../../layouts/Base.astro';
+---
+<Base titulo="Tu primera carta va de camino · DEL SOL" descripcion="Gracias por apuntarte a las cartas de DEL SOL. La primera ya va de camino a tu email; si no la ves en unos minutos, mira en Promociones o en spam." url="/descubre/gracias" indexar={false}>
+	<main id="contenido" class="gracias">
+		<p class="g-marca">DEL SOL</p>
+		<div class="g-caja">
+			<div class="g-linea" aria-hidden="true"></div>
+			<h1>Tu primera carta ya va de camino</h1>
+			<p>Si no la ves en unos minutos, mira en <strong>Promociones</strong> o en <strong>spam</strong>, y muévela a tu bandeja principal. Así las siguientes te llegarán a donde tienen que llegar.</p>
+			<p class="g-firma">Nos leemos pronto.<br />Ana</p>
+			<p class="g-prueba" data-prueba hidden>Modo prueba: la web de desarrollo todavía no está conectada a Brevo, así que no se ha guardado el email.</p>
+		</div>
+		<p class="g-volver"><a href="/">Ir a la web de Ana</a></p>
+	</main>
+	<script is:inline>
+		(function () {
+			var q = new URLSearchParams(location.search);
+			if (q.has('prueba')) document.querySelector('[data-prueba]').hidden = false;
+			if (!q.has('ok')) return;
+			history.replaceState(null, '', location.pathname);
+			addEventListener('load', function () {
+				setTimeout(function () {
+					(window.dataLayer = window.dataLayer || []).push({ event: 'lead_cartas' });
+					if (window.fbq) window.fbq('track', 'Lead', { content_name: 'Cartas DEL SOL' });
+				}, 600);
+			});
+		})();
+	</script>
+	<style>
+		.gracias { min-height: 100vh; background: #f1ede9; color: #1e3147; padding: 32px 24px 64px; text-align: center; }
+		.g-marca { margin: 0 0 12vh; font: 400 0.8rem/1 'Inter', sans-serif; letter-spacing: 0.42em; color: #86632b; }
+		.g-caja { max-width: 34rem; margin: 0 auto; padding: 56px 32px; background: #fbf9f6; box-shadow: 0 20px 50px -30px rgb(30 49 71 / 0.25); }
+		.g-linea { width: 28px; height: 1px; margin: 0 auto 32px; background: #cba35c; }
+		.g-caja h1 { margin: 0 0 24px; font: 400 clamp(1.7rem, 5vw, 2.3rem)/1.25 'Playfair Display', serif; }
+		.g-caja p { margin: 0 0 20px; font: 300 1.05rem/1.85 'Inter', sans-serif; color: #3f4a57; }
+		.g-caja strong { font-weight: 500; color: #1e3147; }
+		.g-firma { font-family: 'Playfair Display', serif !important; font-style: italic; font-size: 1.2rem !important; color: #1e3147 !important; margin: 32px 0 0 !important; }
+		.g-prueba { margin-top: 28px !important; padding: 12px; background: #fff7e0; font-size: 0.85rem !important; }
+		.g-prueba[hidden] { display: none; }
+		.g-volver { margin-top: 40px; }
+		.g-volver a { font: 500 0.7rem/1 'Inter', sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #566475; }
+	</style>
+</Base>

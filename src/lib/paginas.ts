@@ -55,6 +55,15 @@ export const paginas: Pagina[] = [
 		resumen: 'Proceso grupal online de cinco encuentros. Próxima edición sin fecha publicada.',
 	},
 	{
+		url: '/descubre',
+		archivo: '',
+		titulo: 'Descubre lo que tu curiosidad puede traerte · DEL SOL',
+		descripcion:
+			'Cuatro cartas gratuitas de Ana G. González, por email, durante dos semanas. La primera etapa de un viaje que empieza con un poco de curiosidad.',
+		indexar: true,
+		resumen: 'Entrada a las cuatro cartas gratuitas de Ana por email (landing de la bio de Instagram).',
+	},
+	{
 		url: '/trabaja-conmigo',
 		archivo: 'trabaja-conmigo',
 		titulo: '¿Qué necesitas ahora? · Ana G. González · DEL SOL',

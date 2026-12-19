@@ -1,0 +1,384 @@
+---
+/**
+ * Landing 1 de DEL SOL: entrada a las cuatro cartas gratuitas (19/12/2026).
+ * Texto: el de Ana, tal cual lo entregó (solo se corrige «si no porque» → «sino porque»).
+ * Formulario sin JavaScript obligatorio: POST a /api/suscribir, que responde con 303 a /descubre/gracias.
+ * Una sola salida: sin menú de la web, solo el formulario (arriba un enlace que baja a él).
+ */
+---
+
+<main id="contenido" class="carta-landing">
+	<header class="cl-cabecera">
+		<p class="cl-marca">DEL SOL</p>
+	</header>
+
+	<section class="cl-apertura" aria-labelledby="cl-titulo">
+		<img class="cl-sol" src="/img/acuarela-sol-720.webp" srcset="/img/acuarela-sol-720.webp 720w, /img/acuarela-sol-960.webp 960w" sizes="(min-width: 768px) 520px, 90vw" width="720" height="720" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
+		<div class="cl-apertura__texto">
+			<h1 id="cl-titulo">La curiosidad mató al gato, dicen. <em>Yo no estoy de acuerdo.</em></h1>
+			<p class="cl-entradilla">En este caso, tu curiosidad puede llevarte a descubrir algo que llevas tiempo necesitando.</p>
+			<a class="cl-bajar" href="#cartas">¿Lo descubrimos? <span aria-hidden="true">↓</span></a>
+		</div>
+	</section>
+
+	<article class="cl-carta">
+		<p>Eso que necesitas realmente sólo lo puedes saber tú (aunque puede que en este momento no lo veas claro).<br />Pero si estás aquí, es probable que yo sepa un poco de lo que estás sintiendo.</p>
+
+		<p>Hubo un tiempo en el que a mí también me faltaba algo, y tampoco sabía lo que era.<br />Vivía sintiéndome extraña, solitaria, y había cosas a las que no les terminaba de ver el sentido.</p>
+
+		<p>Hoy puedo decir que mis piezas encajan, y me siento libre (que conste que las facturas sigo pagándomelas mes a mes, aún no me ha tocado la lotería).<br />Pero estoy donde quiero estar y llevo el estilo de vida que quiero llevar.</p>
+
+		<p class="cl-destacado">Hoy estoy sola cuando lo elijo, y acompañada por quienes elijo.</p>
+
+		<p>Mi camino es el mío, y el tuyo es tuyo. Pero hay cosas que tú y yo tenemos en común. Cosas que, cuando empiezas a comprenderlas, te facilitan mucho la vida.</p>
+
+		<p>Por si te preguntas ¿qué cosas son esas?… no te las puedo decir sin más.<br />Y no porque no quiera, sino porque averiguarlas forma parte de un camino.</p>
+
+		<p>Es como la vida, nadie puede enseñarte a vivirla.<br />No es un manual de instrucciones.</p>
+
+		<p class="cl-viaje">Empezar ESTE VIAJE TAN ESPECIAL sólo depende de que escribas tu email aquí debajo.</p>
+	</article>
+
+	<section id="cartas" class="cl-cierre" aria-labelledby="cl-cierre-t">
+		<div class="cl-sobre" aria-hidden="true"></div>
+		<h2 id="cl-cierre-t" class="cl-cierre__texto">
+			<span class="cl-l">Te llegarán cuatro cartas, por email, y sin coste alguno.</span>{" "}
+			<span class="cl-l">Las recibirás durante las próximas dos semanas</span>{" "}
+			<span class="cl-l">y te prepararán para la primera etapa de esta expedición.</span>
+		</h2>
+		<p class="cl-pregunta">¿Hasta dónde te llevará tu curiosidad?</p>
+
+		<p class="cl-error" role="alert" data-error hidden>
+			No he podido apuntarte. Revisa que el email esté bien escrito y que hayas marcado la casilla, y vuelve a intentarlo.
+		</p>
+
+		<form class="cl-form" method="post" action="/api/suscribir" data-form-cartas>
+			<label class="cl-label" for="cl-email">Tu dirección de email</label>
+			<div class="cl-fila">
+				<input id="cl-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="tu@email.com" />
+				<button type="submit">¿Lo descubrimos?</button>
+			</div>
+			<label class="cl-consent">
+				<input type="checkbox" name="consentimiento" value="si" required />
+				<span>Acepto recibir las cartas y otras comunicaciones de DEL SOL por email, y la <a href="/politica-privacidad">política de privacidad</a>.</span>
+			</label>
+			<p class="cl-micro">La primera carta te llega hoy. Puedes darte de baja cuando quieras, con un clic, desde cualquier carta.</p>
+			<!-- Trampa para bots: un campo que una persona no ve ni rellena -->
+			<div class="cl-trampa" aria-hidden="true">
+				<label>No rellenes este campo <input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
+			</div>
+			<input type="hidden" name="t" value="" />
+			<input type="hidden" name="origen" value="" />
+		</form>
+	</section>
+
+	<footer class="cl-pie">
+		<p>Ana G. González · DEL SOL</p>
+		<nav aria-label="Legal">
+			<a href="/aviso-legal">Aviso legal</a>
+			<a href="/politica-privacidad">Política de privacidad</a>
+			<a href="/politica-cookies" data-cookies>Cookies</a>
+		</nav>
+	</footer>
+</main>
+
+<script is:inline>
+	// Antispam (tiempo en la página) y origen de la visita (utm_source), si hay JavaScript
+	(function () {
+		var f = document.querySelector('[data-form-cartas]');
+		if (!f) return;
+		f.t.value = String(Date.now());
+		var q = new URLSearchParams(location.search);
+		f.origen.value = (q.get('utm_source') || (document.referrer ? new URL(document.referrer).hostname : 'directo')).slice(0, 60);
+		// Vuelta del servidor con ?error: se enseña el aviso y se baja al formulario
+		if (q.has('error')) {
+			var e = document.querySelector('[data-error]');
+			if (e) { e.hidden = false; document.getElementById('cartas').scrollIntoView(); }
+		}
+		f.addEventListener('submit', function () {
+			var b = f.querySelector('button[type=submit]');
+			b.disabled = true;
+			b.textContent = 'Un momento…';
+		});
+	})();
+</script>
+
+<style>
+	.carta-landing {
+		--crema: #f1ede9;
+		--papel: #fbf9f6;
+		--navy: #1e3147;
+		--oro: #cba35c;
+		--oro-texto: #86632b;
+		--gris: #55606d;
+		background: var(--crema);
+		color: var(--navy);
+		min-height: 100vh;
+		overflow-x: hidden;
+	}
+	.cl-cabecera {
+		padding: 28px 24px 0;
+		text-align: center;
+	}
+	.cl-marca {
+		margin: 0;
+		font: 400 0.8rem/1 'Inter', sans-serif;
+		letter-spacing: 0.42em;
+		color: var(--oro-texto);
+	}
+
+	/* Apertura */
+	.cl-apertura {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-height: min(88vh, 760px);
+		padding: 40px 24px 64px;
+		text-align: center;
+	}
+	.cl-sol {
+		position: absolute;
+		inset: 50% auto auto 50%;
+		width: min(520px, 92vw);
+		height: auto;
+		transform: translate(-50%, -52%);
+		opacity: 0.45;
+		pointer-events: none;
+	}
+	.cl-apertura__texto {
+		position: relative;
+		max-width: 40rem;
+	}
+	.cl-apertura h1 {
+		margin: 0 0 28px;
+		font: 400 clamp(2.1rem, 6vw, 3.6rem) / 1.15 'Playfair Display', serif;
+		color: var(--navy);
+		text-wrap: balance;
+	}
+	.cl-apertura h1 em {
+		display: block;
+		margin-top: 10px;
+		font-style: italic;
+		color: var(--navy);
+	}
+	.cl-entradilla {
+		margin: 0 auto 40px;
+		max-width: 30rem;
+		font: 300 1.1rem/1.75 'Inter', sans-serif;
+		color: var(--gris);
+	}
+	.cl-bajar {
+		display: inline-block;
+		padding: 14px 28px;
+		border: 1px solid rgb(30 49 71 / 0.4);
+		font: 500 0.72rem/1 'Inter', sans-serif;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--navy);
+		text-decoration: none;
+		transition: border-color 0.2s, background-color 0.2s;
+	}
+	.cl-bajar:hover {
+		border-color: var(--navy);
+		background: rgb(255 255 255 / 0.5);
+	}
+
+	/* La carta */
+	.cl-carta {
+		max-width: 38rem;
+		margin: 0 auto;
+		padding: 56px 32px 64px;
+		background: var(--papel);
+		box-shadow: 0 1px 0 rgb(30 49 71 / 0.06), 0 20px 50px -30px rgb(30 49 71 / 0.25);
+		font: 300 1.08rem/1.95 'Inter', sans-serif;
+		color: #3f4a57;
+	}
+	@media (min-width: 640px) {
+		.cl-carta {
+			padding: 72px 64px 80px;
+		}
+	}
+	.cl-carta p {
+		margin: 0 0 1.6em;
+	}
+	.cl-destacado {
+		font: italic 400 1.45rem/1.5 'Playfair Display', serif;
+		color: var(--navy);
+		text-align: center;
+		padding: 0.6em 0;
+	}
+	.cl-viaje {
+		margin-bottom: 0 !important;
+		font-weight: 400;
+		color: var(--navy);
+	}
+
+	/* Cierre y formulario */
+	.cl-cierre {
+		max-width: 46rem;
+		margin: 0 auto;
+		padding: 80px 24px 96px;
+		text-align: center;
+		scroll-margin-top: 24px;
+	}
+	body.con-barra .cl-cierre {
+		scroll-margin-top: 46px;
+	}
+	.cl-sobre {
+		width: 28px;
+		height: 1px;
+		margin: 0 auto 40px;
+		background: var(--oro);
+	}
+	.cl-cierre__texto {
+		margin: 0 auto 28px;
+		max-width: 44rem;
+		text-wrap: balance;
+		font: 400 clamp(1.25rem, 3.4vw, 1.55rem) / 1.7 'Playfair Display', serif;
+		color: var(--navy);
+	}
+	.cl-l {
+		display: block;
+	}
+	.cl-pregunta {
+		margin: 0 0 44px;
+		font: italic 400 clamp(1.5rem, 4.5vw, 2rem) / 1.35 'Playfair Display', serif;
+		color: var(--oro-texto);
+	}
+	.cl-error {
+		margin: 0 0 24px;
+		padding: 14px 16px;
+		background: #fff;
+		border-left: 3px solid #b3261e;
+		font: 400 0.95rem/1.6 'Inter', sans-serif;
+		color: #8c1d18;
+		text-align: left;
+	}
+	.cl-form {
+		max-width: 38rem;
+		margin: 0 auto;
+		text-align: left;
+	}
+	/* En móvil los saltos de línea del cierre partían las frases en trozos: el texto fluye y se equilibra */
+	@media (max-width: 639px) {
+		.cl-cierre__texto .cl-l {
+			display: inline;
+		}
+		.cl-apertura {
+			min-height: 0;
+			padding: 72px 24px 88px;
+		}
+	}
+	.cl-label {
+		display: block;
+		margin-bottom: 10px;
+		font: 500 0.72rem/1 'Inter', sans-serif;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--navy);
+	}
+	.cl-fila {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	@media (min-width: 560px) {
+		.cl-fila {
+			flex-direction: row;
+		}
+	}
+	.cl-fila input {
+		flex: 1;
+		min-width: 0;
+		padding: 16px 18px;
+		border: 1px solid rgb(30 49 71 / 0.35);
+		background: #fff;
+		font: 400 1rem/1.2 'Inter', sans-serif;
+		color: var(--navy);
+	}
+	.cl-fila input:focus {
+		outline: 2px solid var(--oro);
+		outline-offset: 1px;
+		border-color: var(--navy);
+	}
+	.cl-fila button {
+		padding: 16px 24px;
+		border: 1px solid var(--navy);
+		background: var(--navy);
+		color: #fff;
+		font: 500 0.75rem/1 'Inter', sans-serif;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		cursor: pointer;
+		white-space: nowrap;
+		transition: background-color 0.2s;
+	}
+	.cl-fila button:hover {
+		background: #162637;
+	}
+	.cl-fila button:disabled {
+		opacity: 0.7;
+		cursor: progress;
+	}
+	.cl-consent {
+		display: flex;
+		gap: 10px;
+		align-items: flex-start;
+		margin-top: 18px;
+		font: 300 0.9rem/1.6 'Inter', sans-serif;
+		color: var(--gris);
+	}
+	.cl-consent input {
+		margin-top: 4px;
+		width: 16px;
+		height: 16px;
+		flex: none;
+		accent-color: var(--navy);
+	}
+	.cl-consent a {
+		color: var(--navy);
+		text-decoration: underline;
+	}
+	.cl-micro {
+		margin: 14px 0 0 26px;
+		font: 300 0.85rem/1.6 'Inter', sans-serif;
+		color: var(--gris);
+	}
+	.cl-trampa {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.cl-pie {
+		padding: 32px 24px 48px;
+		border-top: 1px solid rgb(30 49 71 / 0.08);
+		text-align: center;
+		font: 400 0.8rem/1.6 'Inter', sans-serif;
+		color: var(--gris);
+	}
+	.cl-pie p {
+		margin: 0 0 12px;
+		font-family: 'Playfair Display', serif;
+		font-size: 0.95rem;
+		color: var(--navy);
+	}
+	.cl-pie nav {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 28px;
+	}
+	.cl-pie a {
+		color: #566475;
+		font-size: 0.68rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+	.cl-pie a:hover {
+		color: var(--oro-texto);
+	}
+</style>

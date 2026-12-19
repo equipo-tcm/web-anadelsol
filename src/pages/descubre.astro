@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import LandingCartas from '../components/LandingCartas.astro';
+import { paginaDe } from '../lib/paginas';
+const p = paginaDe('/descubre');
+---
+<Base titulo={p.titulo} descripcion={p.descripcion} url={p.url} indexar={p.indexar}><LandingCartas /></Base>
