@@ -1,0 +1,7 @@
+{
+  "name": "web-anadelsol",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": { "build": "echo 'main sin web: la web está en la rama desarrollo'" },
+  "devDependencies": { "wrangler": "^4.50.0" }
+}

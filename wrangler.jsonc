@@ -1,0 +1,8 @@
+// Producción (main) sin web hasta el visto bueno de Jorge. La web completa está en la rama desarrollo.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "web-anadelsol",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-11-18",
+	"preview_urls": true
+}
