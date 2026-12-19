@@ -73,6 +73,15 @@ export const paginas: Pagina[] = [
 		resumen: 'Aviso legal.',
 	},
 	{
+		url: '/politica-cookies',
+		archivo: 'politica-cookies',
+		titulo: 'Política de cookies · Ana G. González · DEL SOL',
+		descripcion:
+			'Qué cookies usa anadelsol.es (Google Analytics, Microsoft Clarity y píxel de Meta), solo si las aceptas, para qué sirven y cómo cambiar tu elección.',
+		indexar: true,
+		resumen: 'Política de cookies.',
+	},
+	{
 		url: '/politica-privacidad',
 		archivo: 'politica-privacidad',
 		titulo: 'Política de privacidad · Ana G. González · DEL SOL',

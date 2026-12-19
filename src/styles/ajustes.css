@@ -62,3 +62,74 @@ html.js [data-aparece].visto {
 .gap-y-3 { row-gap: 0.75rem; }
 .tracking-\[0\.22em\] { letter-spacing: 0.22em; }
 .hover\:bg-\[\#CBA35C\]:hover { background-color: #cba35c; }
+
+/* ---- Mejoras del 19/12/2026 (revisión de accesibilidad) ---- */
+
+/* «Saltar al contenido»: invisible hasta que se llega con el teclado */
+.saltar {
+	position: absolute;
+	left: 12px;
+	top: -60px;
+	z-index: 1100;
+	padding: 10px 16px;
+	background: #1e3147;
+	color: #fff;
+	font: 500 13px/1.2 'Inter', sans-serif;
+}
+.saltar:focus {
+	top: 12px;
+}
+
+/* Contraste mínimo AA (4,5:1) en los textos pequeños, sin tocar el estado :hover ni los textos grandes.
+   Navy al 70 % (#626F7E) en lugar del 50–60 %, y dorado oscuro (#86632B) en lugar de #CBA35C/#9A7337. */
+.text-\[0\.65rem\].text-\[\#1E3147\]\/50:not(:hover),
+.text-\[0\.65rem\].text-\[\#1E3147\]\/55:not(:hover),
+.text-\[0\.58rem\].text-\[\#1E3147\]\/60 {
+	color: #626f7e;
+}
+.group:hover .text-\[0\.58rem\].text-\[\#1E3147\]\/60 {
+	color: rgb(203 163 92 / 0.7);
+}
+.text-\[0\.7rem\].text-\[\#CBA35C\]:not(:hover),
+.text-\[0\.58rem\].text-\[\#CBA35C\],
+.label-eyebrow,
+.label-eyebrow.text-\[\#CBA35C\],
+.text-\[0\.67rem\].text-\[\#9A7337\] {
+	color: #86632b;
+}
+.group:hover .text-\[0\.67rem\].text-\[\#9A7337\] {
+	color: #1e3147;
+}
+.text-\[0\.72rem\].text-white\/45 {
+	color: rgb(255 255 255 / 0.75);
+}
+
+/* Foco visible con el teclado en enlaces y botones que no lo tenían */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+	outline: 2px solid #cba35c;
+	outline-offset: 3px;
+}
+
+/* Tablas de la política de cookies */
+.tabla-legal {
+	overflow-x: auto;
+	margin-top: 12px;
+}
+.tabla-legal table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+.tabla-legal th,
+.tabla-legal td {
+	text-align: left;
+	vertical-align: top;
+	padding: 10px 12px;
+	border-bottom: 1px solid rgb(30 49 71 / 0.1);
+}
+.tabla-legal th {
+	color: #1e3147;
+	font-weight: 500;
+}

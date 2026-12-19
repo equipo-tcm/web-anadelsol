@@ -19,6 +19,7 @@ import '@fontsource/playfair-display/latin-400-italic.css';
 import '@fontsource/playfair-display/latin-500-italic.css';
 import playfair400 from '@fontsource/playfair-display/files/playfair-display-latin-400-normal.woff2?url';
 import inter300 from '@fontsource/inter/files/inter-latin-300-normal.woff2?url';
+import playfair400i from '@fontsource/playfair-display/files/playfair-display-latin-400-italic.woff2?url';
 import '../styles/original.css';
 import '../styles/ajustes.css';
 import AvisoCookies from '../components/AvisoCookies.astro';
@@ -32,7 +33,7 @@ interface Props {
 }
 const { titulo, descripcion, url, indexar = true } = Astro.props;
 const canonical = new URL(url, Astro.site);
-const ogImagen = new URL('/img/hero-1264.webp', Astro.site);
+const ogImagen = new URL('/img/compartir-1200x630.jpg', Astro.site);
 const sitio = new URL('/', Astro.site).toString();
 
 // Datos estructurados (GEO): solo lo que ya está publicado en la web
@@ -74,7 +75,7 @@ const ld = {
 		<title>{titulo}</title>
 		<meta name="description" content={descripcion} />
 		<link rel="canonical" href={canonical} />
-		{[playfair400, inter300].map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+		{[playfair400, playfair400i, inter300].map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
 		{!indexar && <meta name="robots" content="noindex, follow" />}
 		<meta property="og:type" content="website" />
 		<meta property="og:locale" content="es_ES" />
@@ -83,6 +84,10 @@ const ld = {
 		<meta property="og:description" content={descripcion} />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:image" content={ogImagen} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Ana G. González, neurocoach emocional para madres" />
+		<meta name="theme-color" content="#ffffff" />
 		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="icon" type="image/png" href="/favicon.png" />
 		<link rel="sitemap" href="/sitemap.xml" />
@@ -103,11 +108,12 @@ const ld = {
 	<body class:list={{ 'con-barra': !enProduccion }}>
 		{
 			!enProduccion && (
-				<div class="barra-desarrollo" role="note">
+				<aside class="barra-desarrollo" aria-label="Versión de desarrollo">
 					DESARROLLO · {rama ?? 'local'}{commit && ` · ${commit}`} · no indexada · producción solo con el visto bueno de Jorge
-				</div>
+				</aside>
 			)
 		}
+		<a class="saltar" href="#contenido">Saltar al contenido</a>
 		<div id="root"><slot /></div>
 		<AvisoCookies />
 		<script is:inline>
