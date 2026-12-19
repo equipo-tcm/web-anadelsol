@@ -23,6 +23,8 @@ Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA
 |---|---|
 | Páginas: URL, título, descripción, indexación | `src/lib/paginas.ts` |
 | Cuerpo de cada página (fase 1: HTML de la web de Replit) | `src/paginas/*.html` (la marca `<!--CABECERA-->` indica dónde va la cabecera común) |
+| Landing de las cartas (/descubre) y su página de gracias | `src/components/LandingCartas.astro`, `src/pages/descubre.astro`, `src/pages/descubre/gracias.astro` |
+| Alta en las cartas (POST /api/suscribir → Brevo) | `worker/index.ts` (`suscribir`). Secretos/variables en Cloudflare: `BREVO_API_KEY`, `BREVO_LISTA_CARTAS`, `BREVO_ATRIBUTOS` (producción y Previews por separado) |
 | Cabecera y menú (iguales en todas las páginas) | `src/components/Cabecera.astro`, `src/lib/navegacion.ts` (menú y botón de acción de cada página) |
 | Estilos originales (Tailwind compilado de Replit) | `src/styles/original.css` (no se toca a mano) |
 | Ajustes de la versión estática | `src/styles/ajustes.css` |
