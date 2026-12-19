@@ -1,0 +1,51 @@
+# web-anadelsol
+
+Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA** de The Chief Marketing: la web del cliente como parte de su sistema de marketing, construida desde su memoria y conectada con ella.
+
+## La memoria manda
+- **Memoria TCM, proyecto `anadelsol`.** Lo único que manda para decidir qué cuenta la web son las **respuestas validadas** de esa memoria (léelas con `contexto` antes de producir nada).
+- Nunca inventes precios, servicios, cifras, credenciales ni testimonios. Si un dato no está validado en la memoria ni publicado ya en la web, no va.
+- Lo que se saque de la web o de documentos se guarda en la memoria como **hipótesis** (`responder`, estado `hipotesis`, con fuente). Nunca se valida desde aquí: valida una persona.
+- Hoy (19/12/2026) la memoria solo tiene hipótesis sacadas de la web actual. Mientras no haya respuestas validadas, la web mantiene lo que ya estaba publicado.
+
+## Web estable
+- La web no cambia lo que cuenta a cada momento (perdería SEO y GEO). Los cambios se proponen, se validan y se publican.
+- No hay CMS: código y contenido viven juntos en este repositorio y Claude edita directamente aquí.
+
+## Stack
+- Astro, salida estática, sin depender de JavaScript para el contenido. JavaScript solo para: aviso de cookies, menú móvil y movimiento (aparición y paralaje).
+- Cloudflare Workers (archivos estáticos + `worker/index.ts`) con Workers Builds desde GitHub.
+- `worker/index.ts`: 301 a la URL canónica (`https://anadelsol.es`, sin www, sin barra final, sin `.html`, en minúsculas), redirecciones de la web antigua, `X-Robots-Tag: noindex` fuera de anadelsol.es y 404 de verdad.
+
+## Dónde está cada cosa
+| Qué | Dónde |
+|---|---|
+| Páginas: URL, título, descripción, indexación | `src/lib/paginas.ts` |
+| Cuerpo de cada página (fase 1: HTML de la web de Replit) | `src/paginas/*.html` |
+| Estilos originales (Tailwind compilado de Replit) | `src/styles/original.css` (no se toca a mano) |
+| Ajustes de la versión estática | `src/styles/ajustes.css` |
+| `<head>`, consentimiento, barra de desarrollo | `src/layouts/Base.astro`, `src/components/AvisoCookies.astro` |
+| Medición (IDs) | `src/lib/entorno.ts` |
+| Redirecciones | `worker/index.ts` (`REDIRECCIONES`) y `base/redirecciones.md` |
+| Cómo se sacó la copia | `scripts/convertir-original.py` |
+| Comprobaciones SEO/GEO | `scripts/check.mjs` (`npm run check`) |
+
+## Versiones
+| Versión | Rama | Para qué |
+|---|---|---|
+| Desarrollo | `desarrollo` | Vista previa de Cloudflare. Barra ámbar arriba y siempre `noindex` |
+| Producción | `main` | Solo lo que Jorge aprueba. Sin barra |
+
+## Reglas de trabajo
+- Se trabaja en ramas (`tipo/descripcion-corta`) o en `desarrollo`, y se llega a `main` **solo** con un pull request que Jorge aprueba. Jorge revisa la vista previa y fusiona; no hace de intermediario ni ejecuta comandos.
+- Antes de subir: `npm run check` en verde y revisión visual en local.
+- Producción y el dominio, solo con el visto bueno expreso de Jorge.
+- No añadas dependencias sin explicar el motivo en el commit.
+
+## Medición y consentimiento
+- Google Tag Manager `GTM-W6CNPBFL` (trae GA4 `G-656R828CX6` y Clarity `yi1n9gur4d`) y píxel de Meta `1398626689133698`.
+- Consent Mode v2 con todo denegado por defecto. GTM se carga solo si se aceptan las cookies de medición; el píxel, solo si se aceptan las de publicidad, y siempre sin emparejamiento avanzado.
+- Para pasar a Consent Mode avanzado (GTM cargado siempre) primero hay que poner la condición de consentimiento a la etiqueta de Clarity dentro de GTM: hoy se dispara en todas las páginas sin comprobarlo.
+
+## Registro del piloto
+Horas, gasto de IA, problemas y decisiones: proyecto «AnaDelSol» de Claude, `claude/webviva-registro-piloto.md`.
