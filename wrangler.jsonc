@@ -4,5 +4,6 @@
 	"name": "web-anadelsol",
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-11-18",
-	"preview_urls": true
+	// Las ramas usan Worker Previews (npx wrangler preview); sus ajustes van en este bloque
+	"previews": {}
 }
