@@ -13,10 +13,13 @@
   "dependencies": {
     "@fontsource/inter": "^5.2.5",
     "@fontsource/playfair-display": "^5.3.1",
-    "astro": "5.18.2"
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251201.0",
     "wrangler": "^4.176.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }
