@@ -22,7 +22,8 @@ Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA
 | Qué | Dónde |
 |---|---|
 | Páginas: URL, título, descripción, indexación | `src/lib/paginas.ts` |
-| Cuerpo de cada página (fase 1: HTML de la web de Replit) | `src/paginas/*.html` |
+| Cuerpo de cada página (fase 1: HTML de la web de Replit) | `src/paginas/*.html` (la marca `<!--CABECERA-->` indica dónde va la cabecera común) |
+| Cabecera y menú (iguales en todas las páginas) | `src/components/Cabecera.astro`, `src/lib/navegacion.ts` (menú y botón de acción de cada página) |
 | Estilos originales (Tailwind compilado de Replit) | `src/styles/original.css` (no se toca a mano) |
 | Ajustes de la versión estática | `src/styles/ajustes.css` |
 | `<head>`, consentimiento, barra de desarrollo | `src/layouts/Base.astro`, `src/components/AvisoCookies.astro` |

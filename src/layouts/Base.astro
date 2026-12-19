@@ -109,7 +109,7 @@ const ld = {
 		{
 			!enProduccion && (
 				<aside class="barra-desarrollo" aria-label="Versión de desarrollo">
-					DESARROLLO · {rama ?? 'local'}{commit && ` · ${commit}`} · no indexada · producción solo con el visto bueno de Jorge
+					DESARROLLO · {rama ?? 'local'}{commit && ` · ${commit}`}<span class="barra-desarrollo__mas"> · no indexada · producción solo con el visto bueno de Jorge</span>
 				</aside>
 			)
 		}
@@ -148,6 +148,10 @@ const ld = {
 					b.querySelector('[data-icono="abrir"]').toggleAttribute('hidden', !abierto);
 					b.querySelector('[data-icono="cerrar"]').toggleAttribute('hidden', abierto);
 					if (nav) nav.hidden = abierto;
+				});
+				// Al elegir un enlace (también «Sobre mí» dentro de la home), el menú se cierra
+				if (nav) nav.querySelectorAll('a').forEach(function (a) {
+					a.addEventListener('click', function () { if (b.getAttribute('aria-expanded') === 'true') b.click(); });
 				});
 			});
 		</script>

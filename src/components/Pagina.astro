@@ -1,11 +1,18 @@
 ---
-/** Página de la copia exacta: <head> desde src/lib/paginas.ts y cuerpo desde src/paginas/<archivo>.html */
+/**
+ * Página de la copia exacta: <head> desde src/lib/paginas.ts y cuerpo desde src/paginas/<archivo>.html.
+ * Si el cuerpo lleva la marca <!--CABECERA-->, ahí va la cabecera común (src/components/Cabecera.astro).
+ */
 import Base from '../layouts/Base.astro';
+import Cabecera from './Cabecera.astro';
 import { paginaDe } from '../lib/paginas';
 interface Props { url: string }
 const p = paginaDe(Astro.props.url);
 const cuerpos = import.meta.glob('../paginas/*.html', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const html = cuerpos[`../paginas/${p.archivo}.html`];
 if (!html) throw new Error(`Falta src/paginas/${p.archivo}.html`);
+const [antes, despues] = html.includes('<!--CABECERA-->') ? html.split('<!--CABECERA-->') : [html, null];
 ---
-<Base titulo={p.titulo} descripcion={p.descripcion} url={p.url} indexar={p.indexar}><Fragment set:html={html} /></Base>
+<Base titulo={p.titulo} descripcion={p.descripcion} url={p.url} indexar={p.indexar}>
+	<Fragment set:html={antes} />{despues !== null && <Cabecera actual={p.url} />}{despues !== null && <Fragment set:html={despues} />}
+</Base>

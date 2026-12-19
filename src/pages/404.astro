@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cabecera from '../components/Cabecera.astro';
 import cuerpo from '../paginas/no-encontrada.html?raw';
+const [antes, despues] = cuerpo.split('<!--CABECERA-->');
 ---
-<Base titulo="Página no encontrada · Ana G. González · DEL SOL" descripcion="Esta página no existe en anadelsol.es. Vuelve al inicio para ver las sesiones, el proceso CRISÁLIDA y el acompañamiento COLMENA." url="/404" indexar={false}><Fragment set:html={cuerpo} /></Base>
+<Base titulo="Página no encontrada · Ana G. González · DEL SOL" descripcion="Esta página no existe en anadelsol.es. Vuelve al inicio para ver las sesiones, el proceso CRISÁLIDA y el acompañamiento COLMENA." url="/404" indexar={false}><Fragment set:html={antes} /><Cabecera actual="/404" /><Fragment set:html={despues} /></Base>

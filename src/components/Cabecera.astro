@@ -1,0 +1,52 @@
+---
+/**
+ * Cabecera común (19/12/2026). Mismo aspecto que la de la web de Replit, pero:
+ * - el mismo menú en todas las páginas (src/lib/navegacion.ts), con la página actual marcada;
+ * - textos que no se parten en dos líneas y separación que cabe en 1280 px;
+ * - el menú móvil lleva la misma acción que el botón de escritorio de cada página.
+ */
+import { menu, accionDe, CALENDLY } from '../lib/navegacion';
+interface Props { actual: string }
+const { actual } = Astro.props;
+const accion = accionDe[actual] ?? CALENDLY;
+const IG = 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z';
+const esActual = (url: string) => url === actual;
+---
+<header class="fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-white shadow-[0_1px_0_rgba(30,49,71,0.07)]">
+	<div class="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+		<a aria-label="Instagram de Ana (@ana_del_sol)" class="text-[#1E3147]/70 hover:text-[#CBA35C] transition-colors" href="https://www.instagram.com/ana_del_sol/" rel="noopener noreferrer" target="_blank"><svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d={IG}></path></svg></a>
+		<nav aria-label="Principal" class="hidden xl:flex items-start gap-8 2xl:gap-11 absolute left-1/2 -translate-x-1/2">
+			{menu.map((m) => {
+				const act = esActual(m.url);
+				return (
+					<a aria-current={act ? 'page' : undefined} class="group flex flex-col items-start gap-0.5 transition-colors duration-200" href={m.url}>
+						<span class="flex items-center gap-[7px]">
+							<span aria-hidden="true" class:list={['w-[5px] h-[5px] rounded-full bg-[#CBA35C] shrink-0 transition-opacity duration-200', act ? 'opacity-100' : 'opacity-0 group-hover:opacity-60']}></span>
+							<span class:list={['whitespace-nowrap text-[0.72rem] tracking-[0.16em] uppercase font-sans transition-colors duration-200', act ? 'font-medium text-[#1E3147]' : 'text-[#1E3147]/75 group-hover:text-[#CBA35C]']}>{m.texto}</span>
+						</span>
+						{m.subtitulo ? (
+							<span class:list={['whitespace-nowrap pl-[12px] text-[0.58rem] tracking-[0.09em] font-sans font-light transition-colors duration-200', act ? 'text-[#CBA35C]' : 'text-[#1E3147]/60 group-hover:text-[#CBA35C]/70']}>{m.subtitulo}</span>
+						) : (
+							<span aria-hidden="true" class="pl-[12px] text-[0.58rem] tracking-[0.09em] font-sans font-light invisible">·</span>
+						)}
+					</a>
+				);
+			})}
+		</nav>
+		<a class="hidden xl:inline whitespace-nowrap font-sans text-[0.65rem] tracking-[0.16em] uppercase text-[#1E3147] border border-[#1E3147]/40 hover:border-[#1E3147] px-4 py-2 transition-colors duration-200" href={accion.url} rel="noopener noreferrer" target="_blank">{accion.texto}</a>
+		<button aria-controls="mobile-menu" aria-expanded="false" aria-label="Abrir menú" class="xl:hidden text-[#1E3147] p-2 -mr-2" data-menu-movil type="button"><svg class="w-6 h-6" data-icono="abrir" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="w-6 h-6" data-icono="cerrar" fill="none" hidden stroke="currentColor" stroke-linecap="round" stroke-width="1.6" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+	</div>
+	<nav aria-label="Principal" class="xl:hidden bg-white border-t border-[#1E3147]/8 px-6 py-6 flex flex-col gap-5" hidden id="mobile-menu">
+		{menu.map((m) => {
+			const act = esActual(m.url);
+			return (
+				<a aria-current={act ? 'page' : undefined} class:list={['relative border-l-2 pl-3 flex flex-col gap-0.5 transition-colors', act ? 'border-[#CBA35C]' : 'border-transparent hover:border-[#CBA35C]/60']} href={m.url}>
+					<span class:list={['font-sans text-[0.7rem] tracking-[0.18em] uppercase', act ? 'font-medium text-[#1E3147]' : 'text-[#1E3147]/70 hover:text-[#CBA35C]']}>{m.texto}</span>
+					{m.subtitulo && <span class="menu-movil-sub font-sans text-[0.6rem] tracking-[0.1em] font-light">{m.subtitulo}</span>}
+				</a>
+			);
+		})}
+		<a class="font-sans text-[0.7rem] tracking-[0.16em] uppercase text-[#1E3147] border border-[#1E3147]/40 hover:border-[#1E3147] px-4 py-3 text-center transition-colors duration-200" href={accion.url} rel="noopener noreferrer" target="_blank">{accion.texto}</a>
+	</nav>
+	<div class="border-t border-[#1E3147]/8"><p class="marca text-center font-serif text-[1.5rem] md:text-[2rem] tracking-[0.14em] text-[#1E3147] py-5"><a class="hover:text-[#CBA35C] transition-colors duration-300" href="/">ANA G. GONZÁLEZ · DEL SOL</a></p></div>
+</header>

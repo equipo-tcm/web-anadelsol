@@ -133,3 +133,38 @@ summary:focus-visible {
 	color: #1e3147;
 	font-weight: 500;
 }
+
+/* ---- Cabecera común (19/12/2026) ---- */
+@media (min-width: 1536px) {
+	.\32 xl\:gap-11 { gap: 2.75rem; }
+}
+.menu-movil-sub { color: #626f7e; }
+/* Al saltar a «Sobre mí», que la cabecera fija no tape el título */
+#sobre-mi { scroll-margin-top: 150px; }
+body.con-barra #sobre-mi { scroll-margin-top: 172px; }
+@media (max-width: 767px) {
+	#sobre-mi { scroll-margin-top: 175px; }
+	body.con-barra #sobre-mi { scroll-margin-top: 197px; }
+}
+
+/* Nombre de la marca en una sola línea en móvil (antes se partía en dos) */
+@media (max-width: 479px) {
+	.marca { font-size: 1.05rem; letter-spacing: 0.12em; }
+}
+@media (min-width: 480px) and (max-width: 767px) {
+	.marca { font-size: 1.3rem; }
+}
+/* Barra de desarrollo en una línea en móvil */
+@media (max-width: 767px) {
+	.barra-desarrollo__mas { display: none; }
+}
+/* En móvil el contenido empieza justo debajo de la cabecera (122 px). Antes la cabecera medía 169 px y
+   tapaba el principio de A TU RITMO, CRISÁLIDA y COLMENA. */
+@media (max-width: 479px) {
+	#contenido.pt-28,
+	#contenido.pt-36 { padding-top: 122px; }
+}
+@media (min-width: 480px) and (max-width: 767px) {
+	#contenido.pt-28,
+	#contenido.pt-36 { padding-top: 128px; }
+}
