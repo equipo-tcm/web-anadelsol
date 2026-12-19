@@ -1,0 +1,149 @@
+---
+/**
+ * Layout común: <head> SEO, consentimiento y barra de desarrollo. El cuerpo de cada página es el HTML de
+ * la web original (src/paginas/*.html), dentro del mismo <div id="root"> que usaba la app de React,
+ * con los mismos estilos (src/styles/original.css, el Tailwind compilado de Replit).
+ */
+// Las mismas fuentes que la web de Replit pedía a Google Fonts (Inter 300–700 y Playfair Display 400–700 con
+// cursiva 400–500), alojadas en la propia web: sin enviar la IP del visitante a Google y sin bloquear el pintado.
+import '@fontsource/inter/latin-300.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/playfair-display/latin-400.css';
+import '@fontsource/playfair-display/latin-500.css';
+import '@fontsource/playfair-display/latin-600.css';
+import '@fontsource/playfair-display/latin-700.css';
+import '@fontsource/playfair-display/latin-400-italic.css';
+import '@fontsource/playfair-display/latin-500-italic.css';
+import playfair400 from '@fontsource/playfair-display/files/playfair-display-latin-400-normal.woff2?url';
+import inter300 from '@fontsource/inter/files/inter-latin-300-normal.woff2?url';
+import '../styles/original.css';
+import '../styles/ajustes.css';
+import AvisoCookies from '../components/AvisoCookies.astro';
+import { enProduccion, rama, commit } from '../lib/entorno';
+
+interface Props {
+	titulo: string;
+	descripcion: string;
+	url: string;
+	indexar?: boolean;
+}
+const { titulo, descripcion, url, indexar = true } = Astro.props;
+const canonical = new URL(url, Astro.site);
+const ogImagen = new URL('/img/hero-1264.webp', Astro.site);
+const sitio = new URL('/', Astro.site).toString();
+
+// Datos estructurados (GEO): solo lo que ya está publicado en la web
+const ld = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'Person',
+			'@id': `${sitio}#ana`,
+			name: 'Ana G. González',
+			alternateName: 'Ana Del Sol',
+			jobTitle: 'Neurocoach emocional para madres',
+			url: sitio,
+			image: new URL('/img/ana-sobre-mi-800.webp', Astro.site).toString(),
+			email: 'hola@anadelsol.es',
+			sameAs: ['https://www.instagram.com/ana_del_sol/'],
+			knowsAbout: ['neurocoaching', 'inteligencia emocional', 'disciplina positiva', 'maternidad consciente', 'regulación emocional'],
+		},
+		{
+			'@type': 'ProfessionalService',
+			'@id': `${sitio}#delsol`,
+			name: 'DEL SOL',
+			url: sitio,
+			founder: { '@id': `${sitio}#ana` },
+			description: 'Acompañamiento emocional online para madres: sesiones sueltas, proceso individual CRISÁLIDA y acompañamiento en tribu COLMENA.',
+			email: 'hola@anadelsol.es',
+			areaServed: { '@type': 'Country', name: 'España' },
+		},
+		...(url === '/' ? [{ '@type': 'WebSite', '@id': `${sitio}#web`, url: sitio, name: 'Ana G. González · DEL SOL', inLanguage: 'es-ES' }] : []),
+	],
+};
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{titulo}</title>
+		<meta name="description" content={descripcion} />
+		<link rel="canonical" href={canonical} />
+		{[playfair400, inter300].map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+		{!indexar && <meta name="robots" content="noindex, follow" />}
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="es_ES" />
+		<meta property="og:site_name" content="Ana G. González · DEL SOL" />
+		<meta property="og:title" content={titulo} />
+		<meta property="og:description" content={descripcion} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImagen} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" type="image/png" href="/favicon.png" />
+		<link rel="sitemap" href="/sitemap.xml" />
+		<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+		<script is:inline>document.documentElement.classList.add('js');</script>
+		<!-- Consent Mode v2: todo denegado hasta que la persona elige (AvisoCookies.astro) -->
+		<script is:inline>
+			window.dataLayer = window.dataLayer || [];
+			function gtag() { dataLayer.push(arguments); }
+			gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500 });
+			gtag('set', 'ads_data_redaction', true);
+			try {
+				var e = JSON.parse(localStorage.getItem('delsol-consentimiento') || 'null');
+				if (e) gtag('consent', 'update', { analytics_storage: e.analitica ? 'granted' : 'denied', ad_storage: e.marketing ? 'granted' : 'denied', ad_user_data: e.marketing ? 'granted' : 'denied', ad_personalization: e.marketing ? 'granted' : 'denied' });
+			} catch (x) {}
+		</script>
+	</head>
+	<body class:list={{ 'con-barra': !enProduccion }}>
+		{
+			!enProduccion && (
+				<div class="barra-desarrollo" role="note">
+					DESARROLLO · {rama ?? 'local'}{commit && ` · ${commit}`} · no indexada · producción solo con el visto bueno de Jorge
+				</div>
+			)
+		}
+		<div id="root"><slot /></div>
+		<AvisoCookies />
+		<script is:inline>
+			// Movimiento (sustituye a framer-motion): aparición al entrar en pantalla y paralaje de la acuarela.
+			// Sin JavaScript todo se ve igual, solo que quieto.
+			(function () {
+				if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.remove('js'); return; }
+				var io = new IntersectionObserver(function (es) {
+					es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
+				}, { rootMargin: '0px 0px -40px 0px' });
+				document.querySelectorAll('[data-aparece]').forEach(function (el) { io.observe(el); });
+				var px = document.querySelectorAll('[data-parallax]');
+				function mover() {
+					var vh = innerHeight;
+					px.forEach(function (img) {
+						var sec = img.closest('section') || img.parentElement, r = sec.getBoundingClientRect();
+						var p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+						img.style.transform = 'translateY(' + (-50 + 100 * p) + '%)';
+					});
+				}
+				if (px.length) { mover(); addEventListener('scroll', mover, { passive: true }); addEventListener('resize', mover); }
+			})();
+		</script>
+		<script is:inline>
+			// Menú móvil (sustituye al estado de React): abre y cierra #mobile-menu
+			document.querySelectorAll('[data-menu-movil]').forEach(function (b) {
+				var nav = document.getElementById(b.getAttribute('aria-controls'));
+				b.addEventListener('click', function () {
+					var abierto = b.getAttribute('aria-expanded') === 'true';
+					b.setAttribute('aria-expanded', String(!abierto));
+					b.setAttribute('aria-label', abierto ? 'Abrir menú' : 'Cerrar menú');
+					b.querySelector('[data-icono="abrir"]').toggleAttribute('hidden', !abierto);
+					b.querySelector('[data-icono="cerrar"]').toggleAttribute('hidden', abierto);
+					if (nav) nav.hidden = abierto;
+				});
+			});
+		</script>
+	</body>
+</html>

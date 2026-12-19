@@ -1,0 +1,64 @@
+/* Ajustes mínimos sobre el CSS original (src/styles/original.css, el Tailwind compilado de Replit) para la
+   versión estática. Nada de aquí cambia la apariencia: solo sustituye lo que antes hacía React. */
+
+/* Preguntas frecuentes: <details> en lugar del acordeón de Radix. Misma apariencia, sin JavaScript. */
+details.faq > summary {
+	list-style: none;
+	cursor: pointer;
+}
+details.faq > summary::-webkit-details-marker {
+	display: none;
+}
+details.faq > summary svg {
+	transition: transform 0.2s;
+}
+details.faq[open] > summary svg {
+	transform: rotate(180deg);
+}
+details.faq > summary h3.contents {
+	display: contents;
+	font: inherit;
+}
+
+/* Menú móvil */
+#mobile-menu[hidden],
+[data-menu-movil] svg[hidden] {
+	display: none;
+}
+
+/* Barra de desarrollo: nunca sale en producción */
+.barra-desarrollo {
+	position: fixed;
+	inset: 0 0 auto 0;
+	z-index: 1000;
+	height: 22px;
+	line-height: 22px;
+	text-align: center;
+	font: 600 11px/22px 'Inter', sans-serif;
+	letter-spacing: 0.08em;
+	color: #1e3147;
+	background: #f5b83d;
+}
+body.con-barra header.fixed {
+	top: 22px;
+}
+body.con-barra {
+	padding-top: 22px;
+}
+
+/* Movimiento: solo con JavaScript activo (clase .js en <html>) */
+html.js [data-aparece] {
+	opacity: 0;
+	transform: translateY(16px);
+	transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+html.js [data-aparece].visto {
+	opacity: 1;
+	transform: none;
+}
+
+/* Clases que el Tailwind compilado de Replit no traía (pie con tres enlaces y página 404) */
+.gap-x-8 { column-gap: 2rem; }
+.gap-y-3 { row-gap: 0.75rem; }
+.tracking-\[0\.22em\] { letter-spacing: 0.22em; }
+.hover\:bg-\[\#CBA35C\]:hover { background-color: #cba35c; }

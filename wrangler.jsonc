@@ -1,0 +1,18 @@
+// Despliegue en Cloudflare Workers (archivos estáticos + Worker), igual que web-tcm.
+// Workers Builds ejecuta `npm run build` y después `npx wrangler deploy` (main) o `npx wrangler versions upload` (otras ramas).
+// Producción = rama main. Desarrollo = rama desarrollo (URL de vista previa, siempre con noindex).
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "web-anadelsol",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-11-18",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": true,
+		"html_handling": "drop-trailing-slash",
+		"not_found_handling": "404-page"
+	},
+	"observability": { "enabled": true },
+	"preview_urls": true
+}

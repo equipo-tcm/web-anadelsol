@@ -1,0 +1,168 @@
+---
+/**
+ * Aviso de cookies con Google Consent Mode v2 (19/12/2026).
+ * - Base.astro deja todo denegado por defecto antes de cargar nada y recupera la elección guardada.
+ * - Medición (analitica = sí) → se carga Google Tag Manager, que trae GA4 y Clarity (las dos etiquetas viven
+ *   en el contenedor GTM-W6CNPBFL).
+ * - Publicidad (marketing = sí) → se carga el píxel de Meta, sin emparejamiento avanzado.
+ * - Sin elección o rechazado → no se carga ningún script de terceros.
+ * La elección se guarda en localStorage «delsol-consentimiento». Cualquier [data-cookies] (enlace del pie)
+ * vuelve a abrir la configuración.
+ */
+import { GTM, PIXEL_META } from '../lib/entorno';
+---
+
+<div class="cookies" data-cookies-aviso hidden role="dialog" aria-modal="false" aria-labelledby="cookies-t">
+	<p class="cookies__t" id="cookies-t">Cookies, solo si quieres</p>
+	<p class="cookies__txt">
+		Uso cookies de medición (Google Analytics, Microsoft Clarity) y de publicidad (Meta) para saber qué funciona en la web. Solo se activan si las aceptas. <a href="/politica-privacidad">Más información</a>.
+	</p>
+	<div class="cookies__opciones" data-cookies-opciones hidden>
+		<label><input type="checkbox" checked disabled /> <span><b>Necesarias.</b> Recuerdan tu elección.</span></label>
+		<label><input type="checkbox" data-cookies-cat="analitica" /> <span><b>Medición.</b> Visitas y uso de la web (Google Analytics, Clarity).</span></label>
+		<label><input type="checkbox" data-cookies-cat="marketing" /> <span><b>Publicidad.</b> Medir campañas (Meta).</span></label>
+	</div>
+	<div class="cookies__botones">
+		<button type="button" data-cookies-accion="rechazar">Rechazar</button>
+		<button type="button" data-cookies-accion="configurar">Configurar</button>
+		<button type="button" data-cookies-accion="guardar" hidden>Guardar</button>
+		<button type="button" class="cookies__si" data-cookies-accion="aceptar">Aceptar</button>
+	</div>
+</div>
+
+<script is:inline define:vars={{ GTM, PIXEL_META }}>
+	(function () {
+		var CLAVE = 'delsol-consentimiento';
+		var aviso = document.querySelector('[data-cookies-aviso]');
+		function leer() {
+			try { return JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { return null; }
+		}
+		var cargado = { gtm: false, pixel: false };
+		function cargarGTM() {
+			if (cargado.gtm) return; cargado.gtm = true;
+			window.dataLayer = window.dataLayer || [];
+			window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+			var j = document.createElement('script'); j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM;
+			document.head.appendChild(j);
+		}
+		function cargarPixel() {
+			if (cargado.pixel) return; cargado.pixel = true;
+			!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+			// Sin configuración automática ni emparejamiento avanzado: solo el evento, sin datos personales
+			fbq('set', 'autoConfig', false, PIXEL_META);
+			fbq('init', PIXEL_META);
+			fbq('track', 'PageView');
+		}
+		function aplicar(e) {
+			var s = function (x) { return x ? 'granted' : 'denied'; };
+			window.gtag && window.gtag('consent', 'update', { analytics_storage: s(e.analitica), ad_storage: s(e.marketing), ad_user_data: s(e.marketing), ad_personalization: s(e.marketing) });
+			(window.dataLayer = window.dataLayer || []).push({ event: 'consentimiento', analitica: e.analitica, marketing: e.marketing });
+			if (e.analitica) cargarGTM();
+			if (e.marketing) cargarPixel();
+			if (!e.marketing && window.fbq) window.fbq('consent', 'revoke');
+		}
+		var previa = leer();
+		if (previa) aplicar(previa);
+		if (!aviso) return;
+		var opciones = aviso.querySelector('[data-cookies-opciones]');
+		function cat(c) { return aviso.querySelector('[data-cookies-cat="' + c + '"]'); }
+		function boton(a) { return aviso.querySelector('[data-cookies-accion="' + a + '"]'); }
+		function abrir(configurar) {
+			var e = leer();
+			cat('analitica').checked = !!(e && e.analitica);
+			cat('marketing').checked = !!(e && e.marketing);
+			opciones.hidden = !configurar;
+			boton('configurar').hidden = configurar;
+			boton('guardar').hidden = !configurar;
+			aviso.hidden = false;
+		}
+		function cerrar(analitica, marketing) {
+			var e = { v: 1, analitica: analitica, marketing: marketing, fecha: new Date().toISOString() };
+			try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch (x) {}
+			aplicar(e);
+			aviso.hidden = true;
+		}
+		boton('aceptar').addEventListener('click', function () { cerrar(true, true); });
+		boton('rechazar').addEventListener('click', function () { cerrar(false, false); });
+		boton('configurar').addEventListener('click', function () { abrir(true); });
+		boton('guardar').addEventListener('click', function () { cerrar(cat('analitica').checked, cat('marketing').checked); });
+		document.querySelectorAll('[data-cookies]').forEach(function (x) {
+			x.addEventListener('click', function (ev) { ev.preventDefault(); abrir(true); });
+		});
+		if (!previa) abrir(false);
+	})();
+</script>
+
+<style>
+	.cookies {
+		position: fixed;
+		left: 16px;
+		bottom: 16px;
+		z-index: 60;
+		width: min(420px, calc(100% - 32px));
+		padding: 20px 22px;
+		background: #fff;
+		color: #616161;
+		border: 1px solid rgba(203, 163, 92, 0.5);
+		box-shadow: 0 12px 40px rgba(30, 49, 71, 0.18);
+		font-family: 'Inter', sans-serif;
+		font-size: 13px;
+		line-height: 1.55;
+	}
+	.cookies[hidden],
+	.cookies [hidden] {
+		display: none;
+	}
+	.cookies__t {
+		margin: 0 0 6px;
+		font-family: 'Playfair Display', serif;
+		font-size: 18px;
+		color: #1e3147;
+	}
+	.cookies__txt {
+		margin: 0 0 14px;
+	}
+	.cookies__txt a {
+		color: #1e3147;
+		text-decoration: underline;
+	}
+	.cookies__opciones {
+		display: grid;
+		gap: 8px;
+		margin: 0 0 14px;
+	}
+	.cookies__opciones label {
+		display: flex;
+		gap: 8px;
+		align-items: flex-start;
+	}
+	.cookies__opciones input {
+		margin-top: 3px;
+		accent-color: #1e3147;
+	}
+	.cookies__opciones b {
+		color: #1e3147;
+		font-weight: 600;
+	}
+	.cookies__botones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.cookies__botones button {
+		flex: 1 1 auto;
+		padding: 10px 12px;
+		border: 1px solid rgba(30, 49, 71, 0.4);
+		background: #fff;
+		color: #1e3147;
+		font-size: 11px;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+	.cookies__botones .cookies__si {
+		background: #1e3147;
+		border-color: #1e3147;
+		color: #fff;
+	}
+</style>
