@@ -5,22 +5,22 @@
  * 3. Indexación por dominio: solo anadelsol.es se indexa; workers.dev y desarrollo llevan X-Robots-Tag: noindex.
  *    Lanzar = conectar el dominio; no hay que tocar código.
  * 4. Lo que no existe → 404 de verdad (assets.not_found_handling = 404-page).
- * 5. POST /api/suscribir: alta en las cartas de DEL SOL (landing /descubre) → lista de Brevo.
+ * 5. POST /api/suscribir: alta en las cartas de DEL SOL (landings /descubre y del taller) → D1 + primera carta.
  * 6. /iluminando-la-profundidad: deja solo la convocatoria vigente según la fecha (src/data/ediciones.json).
  * 7. POST /api/checkout: pago con Stripe Checkout de la edición vigente.
- * 8. POST /api/stripe-webhook: pago completado → alta en la lista de inscritas de Brevo (la confirmación la envía Brevo).
+ * 8. POST /api/stripe-webhook: pago completado → inscripción en D1 + confirmación y cartas de inscritas.
+ * 9. /baja y POST /api/baja: baja de las cartas (también la de un clic de Gmail y Apple Mail).
+ * 10. POST /api/correo-eventos: rebotes y quejas avisados por Resend.
+ * 11. Cron cada 15 minutos (y POST /api/interno/procesar con token): envía las cartas que toquen (worker/cartas.ts).
  */
 import datosEdiciones from '../src/data/ediciones.json';
-interface Env {
+import { alta, baja, incidencia, inscribir, procesar, type EnvCartas } from './cartas';
+import { firmaBajaValida, firmaResendValida } from './correo';
+
+interface Env extends EnvCartas {
 	ASSETS: Fetcher;
-	/** Secreto. Clave API v3 de Brevo. Producción y Previews se configuran por separado en Cloudflare. */
-	BREVO_API_KEY?: string;
-	/** Variable. Id numérico de la lista «01 Captación» de Brevo, la que dispara la automatización de las cartas. */
-	BREVO_LISTA_CARTAS?: string;
-	/** Variable opcional. «si» cuando existan en Brevo los atributos FECHA_ALTA (fecha) y ORIGEN (texto). */
-	BREVO_ATRIBUTOS?: string;
-	/** Variable. Id de la lista de inscritas de Brevo, si la edición no tiene la suya en ediciones.json (lista_brevo). */
-	BREVO_LISTA_INSCRITAS?: string;
+	/** Secreto. Token para lanzar el envío a mano (POST /api/interno/procesar). Sin él, ese endpoint no existe. */
+	PROCESAR_TOKEN?: string;
 	/** Secreto. Clave secreta de Stripe (sk_test_… en Previews, sk_live_… en producción). */
 	STRIPE_SECRET_KEY?: string;
 	/** Secreto. Secreto de firma del webhook de Stripe (whsec_…). */
@@ -33,7 +33,7 @@ interface Edicion {
 	hora: string | null;
 	cierre: string;
 	precio_eur: number;
-	lista_brevo: number | null;
+	zoom: string | null;
 }
 const EDICIONES = datosEdiciones.ediciones as Edicion[];
 const edicionVigente = (ahora = Date.now()) => EDICIONES.find((e) => new Date(e.cierre).getTime() > ahora) ?? null;
@@ -119,7 +119,7 @@ const volver = (req: Request, ruta: string) => {
 	return r;
 };
 
-async function suscribir(req: Request, env: Env): Promise<Response> {
+async function suscribir(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 	if (req.method !== 'POST') return new Response('Método no permitido', { status: 405, headers: { Allow: 'POST' } });
 	// Solo formularios de esta misma web
 	const origen = req.headers.get('Origin');
@@ -138,48 +138,29 @@ async function suscribir(req: Request, env: Env): Promise<Response> {
 	if (trampa || (t > 0 && Date.now() - t < 2000)) return volver(req, '/descubre/gracias');
 	if (!EMAIL.test(email) || email.length > 254 || !consentimiento) return volver(req, '/descubre?error#cartas');
 
-	const lista = Number(env.BREVO_LISTA_CARTAS);
-	if (!env.BREVO_API_KEY || !lista) {
-		// Sin Brevo configurado: en producción es un error; en desarrollo, modo prueba (no se guarda nada)
+	if (!env.DB) {
+		// Sin base de datos: en producción es un error; en desarrollo, modo prueba (no se guarda nada)
 		if (new URL(req.url).hostname === DOMINIO) {
-			console.error('suscribir: falta BREVO_API_KEY o BREVO_LISTA_CARTAS en producción');
+			console.error('suscribir: falta la base de datos (binding DB) en producción');
 			return volver(req, '/descubre?error#cartas');
 		}
-		console.log('suscribir: modo prueba, sin Brevo');
 		return volver(req, '/descubre/gracias?ok&prueba');
 	}
-
-	const cuerpo: Record<string, unknown> = { email, listIds: [lista], updateEnabled: true };
-	if (env.BREVO_ATRIBUTOS === 'si') {
-		cuerpo.attributes = {
-			FECHA_ALTA: new Date().toISOString().slice(0, 10),
-			ORIGEN: String(datos.get('origen') ?? 'directo').slice(0, 60),
-		};
-	}
-	let r: Response;
 	try {
-		r = await fetch('https://api.brevo.com/v3/contacts', {
-			method: 'POST',
-			headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-			body: JSON.stringify(cuerpo),
-		});
+		const id = await alta(env.DB, email, String(datos.get('origen') ?? 'directo').slice(0, 60), CONSENTIMIENTO);
+		// La primera carta sale ya (si está validada), sin esperar al cron
+		ctx.waitUntil(procesar({ ...env, WEB_URL: env.WEB_URL ?? new URL(req.url).origin }, { contactoId: id }).catch((e) => console.error('suscribir: envío', String(e))));
 	} catch (e) {
-		console.error('suscribir: no se pudo llamar a Brevo', String(e));
+		console.error('suscribir: no se pudo guardar', String(e));
 		return volver(req, '/descubre?error#cartas');
 	}
-	// 201 = contacto nuevo; 204 = ya existía y se ha actualizado. En los dos casos, misma respuesta
-	// (no se revela si el email ya estaba). La automatización de Brevo solo se dispara una vez por contacto.
-	if (r.status === 201 || r.status === 204) return volver(req, '/descubre/gracias?ok');
-	console.error('suscribir: Brevo respondió', r.status, (await r.text()).slice(0, 300));
-	return volver(req, '/descubre?error#cartas');
+	// Misma respuesta si el email ya estaba (no se revela) y sin repetir cartas ya enviadas
+	return volver(req, `/descubre/gracias?ok${env.RESEND_API_KEY ? '' : '&prueba'}`);
 }
 
-const altaBrevo = async (env: Env, email: string, lista: number, atributos?: Record<string, string>) =>
-	fetch('https://api.brevo.com/v3/contacts', {
-		method: 'POST',
-		headers: { 'api-key': env.BREVO_API_KEY ?? '', 'Content-Type': 'application/json', Accept: 'application/json' },
-		body: JSON.stringify({ email, listIds: [lista], updateEnabled: true, ...(atributos && env.BREVO_ATRIBUTOS === 'si' ? { attributes: atributos } : {}) }),
-	});
+/** Texto de la casilla que se aceptó (queda guardado con cada alta como prueba del consentimiento). */
+const CONSENTIMIENTO =
+	'Acepto recibir las cartas y otras comunicaciones de DEL SOL por email, y la política de privacidad. (v1, 20/12/2026)';
 
 /** POST /api/checkout: crea la sesión de pago de Stripe de la edición vigente y redirige a ella. */
 async function checkout(req: Request, env: Env): Promise<Response> {
@@ -257,37 +238,113 @@ async function firmaValida(cuerpo: string, cabecera: string | null, secreto: str
 	return firmas.some((f) => f.length === esperada.length && crypto.subtle.timingSafeEqual(new TextEncoder().encode(f), new TextEncoder().encode(esperada)));
 }
 
-/** POST /api/stripe-webhook: checkout.session.completed pagado → contacto en la lista de inscritas de su edición. */
-async function webhook(req: Request, env: Env): Promise<Response> {
+/** POST /api/stripe-webhook: checkout.session.completed pagado → inscripción y cartas de inscritas. */
+async function webhook(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 	if (req.method !== 'POST') return new Response('Método no permitido', { status: 405 });
 	if (!env.STRIPE_WEBHOOK_SECRET) return new Response('Webhook sin configurar', { status: 503 });
 	const cuerpo = await req.text();
 	if (!(await firmaValida(cuerpo, req.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET))) return new Response('Firma no válida', { status: 400 });
-	const ev = JSON.parse(cuerpo) as { type: string; data: { object: { payment_status?: string; metadata?: Record<string, string>; customer_details?: { email?: string } } } };
+	const ev = JSON.parse(cuerpo) as {
+		type: string;
+		data: { object: { id: string; payment_status?: string; amount_total?: number; metadata?: Record<string, string>; customer_details?: { email?: string } } };
+	};
 	if (ev.type !== 'checkout.session.completed' && ev.type !== 'checkout.session.async_payment_succeeded') return new Response('ok');
 	const s = ev.data.object;
 	if (s.payment_status !== 'paid') return new Response('ok');
 	const email = s.customer_details?.email?.toLowerCase();
-	const edicion = EDICIONES.find((e) => e.id === s.metadata?.edicion);
-	const lista = edicion?.lista_brevo ?? Number(env.BREVO_LISTA_INSCRITAS);
-	if (!email || !lista || !env.BREVO_API_KEY) {
-		console.error('webhook: falta email, lista de inscritas o BREVO_API_KEY', { edicion: s.metadata?.edicion });
+	if (!email || !env.DB) {
+		console.error('webhook: falta email o base de datos', { sesion: s.id });
 		return new Response('Falta configuración', { status: 500 }); // Stripe lo reintentará
 	}
-	const r = await altaBrevo(env, email, lista, { EDICION: edicion?.id ?? '', FECHA_ALTA: new Date().toISOString().slice(0, 10) });
-	if (r.status === 201 || r.status === 204) return new Response('ok');
-	console.error('webhook: Brevo respondió', r.status, (await r.text()).slice(0, 300));
-	return new Response('Error en Brevo', { status: 502 }); // Stripe lo reintentará
+	const id = await inscribir(env.DB, {
+		email,
+		edicion: s.metadata?.edicion ?? '',
+		sesion: s.id,
+		importe: s.amount_total ?? null,
+		condiciones: s.metadata?.acepta_condiciones ?? '',
+		grabacion: s.metadata?.consiente_grabacion ?? '',
+	});
+	if (!id) {
+		console.error('webhook: edición desconocida', s.metadata?.edicion, s.id);
+		return new Response('Edición desconocida', { status: 500 });
+	}
+	ctx.waitUntil(procesar(env, { contactoId: id }).catch((e) => console.error('webhook: envío', String(e))));
+	return new Response('ok');
+}
+
+/** Página de baja (GET /baja) y baja (POST /api/baja, también la de un clic de los gestores de correo). */
+async function bajaCartas(req: Request, env: Env): Promise<Response> {
+	const url = new URL(req.url);
+	const c = url.searchParams.get('c') ?? '';
+	const f = url.searchParams.get('f') ?? '';
+	const secreto = env.CORREO_SECRETO ?? (env.RESEND_API_KEY ? '' : 'modo-prueba');
+	const valida = !!(secreto && /^[0-9a-f-]{36}$/.test(c) && (await firmaBajaValida(c, f, secreto)));
+	if (req.method === 'POST' && url.pathname === '/api/baja') {
+		if (!valida || !env.DB) return paginaBaja('error', 400);
+		const unClic = (await req.text()).includes('List-Unsubscribe=One-Click');
+		await baja(env.DB, c);
+		// Un clic desde Gmail o Apple Mail: basta con un 200. Desde la página: la confirmación.
+		return unClic ? new Response('ok') : paginaBaja('hecho');
+	}
+	if (url.pathname === '/api/baja') return volver(req, `/baja?c=${c}&f=${f}`);
+	return paginaBaja(valida ? 'confirmar' : 'error', valida ? 200 : 400, `/api/baja?c=${c}&f=${f}`);
+}
+
+function paginaBaja(estado: 'confirmar' | 'hecho' | 'error', status = 200, accion = ''): Response {
+	const contenido = {
+		confirmar: `<h1>¿Dejar de recibir las cartas?</h1><p>No te llegará ninguna carta más de DEL SOL. Si te has inscrito en un taller, seguirás recibiendo lo necesario para asistir.</p><form method="post" action="${accion}"><button type="submit">Sí, darme de baja</button></form><p class="p"><a href="/">No, volver a la web</a></p>`,
+		hecho: `<h1>Hecho</h1><p>Ya no recibirás más cartas. Gracias por haber leído hasta aquí.</p><p>Si un día quieres volver, en <a href="/descubre">anadelsol.es/descubre</a> te puedes apuntar de nuevo.</p><p class="firma">Ana</p>`,
+		error: `<h1>Este enlace no funciona</h1><p>Puede que esté incompleto. Usa el enlace «Darme de baja» del final de cualquier carta, o escribe a <a href="mailto:hola@anadelsol.es">hola@anadelsol.es</a> y te doy de baja yo.</p>`,
+	}[estado];
+	const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Baja de las cartas · DEL SOL</title>
+<style>body{margin:0;min-height:100vh;background:#f1ede9;color:#1e3147;font:300 17px/1.8 system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}main{max-width:32rem;background:#fbf9f6;padding:48px 32px;text-align:center}h1{font:400 1.8rem/1.3 Georgia,serif;margin:0 0 20px}p{color:#3f4a57;margin:0 0 18px}a{color:#1e3147}button{margin-top:8px;padding:14px 26px;background:#1e3147;color:#fff;border:0;font:500 .8rem/1 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #86632b;outline-offset:3px}.p{margin-top:24px;font-size:.9rem}.firma{font:italic 1.2rem Georgia,serif;color:#1e3147}.marca{letter-spacing:.4em;font-size:.75rem;color:#86632b;margin-bottom:28px}</style></head>
+<body><main><p class="marca">DEL SOL</p>${contenido}</main></body></html>`;
+	return new Response(html, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
+
+/** POST /api/correo-eventos: rebotes y quejas de spam avisados por Resend. */
+async function eventosCorreo(req: Request, env: Env): Promise<Response> {
+	if (req.method !== 'POST') return new Response('Método no permitido', { status: 405 });
+	if (!env.RESEND_WEBHOOK_SECRET || !env.DB) return new Response('Sin configurar', { status: 503 });
+	const cuerpo = await req.text();
+	if (!(await firmaResendValida(cuerpo, req.headers, env.RESEND_WEBHOOK_SECRET))) return new Response('Firma no válida', { status: 400 });
+	const ev = JSON.parse(cuerpo) as { type: string; data?: { to?: string[] } };
+	const tipo = ev.type === 'email.bounced' ? 'rebotado' : ev.type === 'email.complained' ? 'queja' : null;
+	if (tipo) for (const email of ev.data?.to ?? []) await incidencia(env.DB, email, tipo);
+	return new Response('ok');
+}
+
+/** POST /api/interno/procesar (Authorization: Bearer PROCESAR_TOKEN): envía ya lo pendiente. Fuera de producción admite ?ahora=ISO para probar fechas. */
+async function procesarAMano(req: Request, env: Env): Promise<Response> {
+	if (!env.PROCESAR_TOKEN || req.method !== 'POST' || req.headers.get('Authorization') !== `Bearer ${env.PROCESAR_TOKEN}`) {
+		return new Response(JSON.stringify({ error: 'No encontrado' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
+	}
+	const url = new URL(req.url);
+	const ahora = url.hostname !== DOMINIO && url.searchParams.get('ahora') ? new Date(url.searchParams.get('ahora')!) : undefined;
+	const r = await procesar({ ...env, WEB_URL: env.WEB_URL ?? url.origin }, { ahora });
+	return new Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } });
 }
 
 export default {
-	async fetch(req: Request, env: Env): Promise<Response> {
+	async scheduled(_ev: ScheduledController, env: Env, ctx: ExecutionContext) {
+		ctx.waitUntil(
+			procesar(env).then(
+				(r) => (r.enviados || r.avisos?.length) && console.log('cartas:', JSON.stringify(r)),
+				(e) => console.error('cartas: error en el envío programado', String(e)),
+			),
+		);
+	},
+
+	async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		const redir = canonica(req);
 		if (redir) return redir;
 		const url = new URL(req.url);
-		if (url.pathname === '/api/suscribir') return indexacion(req, await suscribir(req, env));
+		if (url.pathname === '/api/suscribir') return indexacion(req, await suscribir(req, env, ctx));
 		if (url.pathname === '/api/checkout') return indexacion(req, await checkout(req, env));
-		if (url.pathname === '/api/stripe-webhook') return webhook(req, env);
+		if (url.pathname === '/api/stripe-webhook') return webhook(req, env, ctx);
+		if (url.pathname === '/api/baja' || url.pathname === '/baja') return bajaCartas(req, env);
+		if (url.pathname === '/api/correo-eventos') return eventosCorreo(req, env);
+		if (url.pathname === '/api/interno/procesar') return procesarAMano(req, env);
 		if (url.pathname.startsWith('/api/')) {
 			return indexacion(req, new Response(JSON.stringify({ error: 'No encontrado' }), { status: 404, headers: { 'Content-Type': 'application/json' } }));
 		}

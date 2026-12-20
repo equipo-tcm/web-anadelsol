@@ -10,7 +10,7 @@ export interface Edicion {
 	hora: string | null; // HH:MM (hora peninsular) o null = por confirmar
 	cierre: string; // ISO con zona
 	precio_eur: number;
-	lista_brevo: number | null;
+	zoom: string | null;
 }
 
 export const TALLER = datos.taller;

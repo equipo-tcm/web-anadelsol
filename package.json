@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check.mjs",
+    "build": "node scripts/cartas.mjs && astro build && node scripts/check.mjs",
     "preview": "astro preview",
     "check": "npm run build",
     "astro": "astro"

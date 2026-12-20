@@ -4,3 +4,5 @@ dist/
 .wrangler/
 .dev.vars
 *.log
+src/data/cartas.json
+wrangler.prueba.jsonc
