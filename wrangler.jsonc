@@ -19,6 +19,22 @@
 	},
 	"observability": { "enabled": true },
 	"triggers": { "crons": ["*/15 * * * *"] },
-	// Ajustes de las Previews (ramas que no son main). Vacío: mismos ajustes que producción, sin secretos.
-	"previews": {}
+	// Variables (no secretas). Los secretos van en Cloudflare: RESEND_API_KEY, RESEND_WEBHOOK_SECRET, CORREO_SECRETO,
+	// STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET (y PROCESAR_TOKEN en Previews).
+	"vars": {
+		"CORREO_REMITENTE": "Ana · DEL SOL <cartas@anadelsol.es>",
+		"CORREO_RESPUESTAS": "hola@anadelsol.es",
+		"CORREO_LIMITE_DIARIO": "90"
+	},
+	// Ajustes de las Previews (ramas que no son main). No heredan nada de producción. Las Previews no tienen cron:
+	// el envío de las cartas se lanza con POST /api/interno/procesar (PROCESAR_TOKEN). Se envían también los borradores.
+	"previews": {
+		"vars": {
+			"WEB_URL": "https://desarrollo-web-anadelsol.equipo-81a.workers.dev",
+			"CORREO_REMITENTE": "Ana · DEL SOL (pruebas) <cartas@anadelsol.es>",
+			"CORREO_RESPUESTAS": "hola@anadelsol.es",
+			"CORREO_LIMITE_DIARIO": "50",
+			"CORREO_BORRADORES": "si"
+		}
+	}
 }
