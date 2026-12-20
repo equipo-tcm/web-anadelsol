@@ -5,9 +5,9 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/check.mjs",
     "preview": "astro preview",
-    "check": "npm run build && node scripts/check.mjs",
+    "check": "npm run build",
     "astro": "astro"
   },
   "dependencies": {

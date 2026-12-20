@@ -1,0 +1,22 @@
+{
+  "taller": "Iluminando la profundidad",
+  "nota": "Abrir una edición nueva = añadir una entrada aquí (y su lista en Brevo). La web enseña sola la primera cuyo cierre no ha pasado. Hora null = «por confirmar»: se muestra la fecha, pero no se puede reservar todavía.",
+  "ediciones": [
+    {
+      "id": "2027-01",
+      "fecha": "2027-01-30",
+      "hora": "11:00",
+      "cierre": "2027-01-15T23:59:59+01:00",
+      "precio_eur": 65,
+      "lista_brevo": null
+    },
+    {
+      "id": "2027-02",
+      "fecha": "2027-02-27",
+      "hora": null,
+      "cierre": "2027-02-15T23:59:59+01:00",
+      "precio_eur": 65,
+      "lista_brevo": null
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+---
+/** Vuelta de Stripe tras pagar. Sin indexar. Dispara Purchase (píxel, con consentimiento) y reserva (dataLayer) una vez por sesión de pago. */
+import Base from '../../layouts/Base.astro';
+---
+<Base titulo="Tu sitio está reservado · Iluminando la profundidad" descripcion="Tu plaza en el taller Iluminando la profundidad de DEL SOL está reservada. En unos minutos te llega la confirmación por email con los siguientes pasos." url="/reserva/confirmada" indexar={false}>
+	<main id="contenido" class="gracias">
+		<p class="g-marca">DEL SOL</p>
+		<div class="g-caja">
+			<div class="g-linea" aria-hidden="true"></div>
+			<h1>Tu sitio está reservado</h1>
+			<p>En unos minutos te llega un email con la confirmación. Si no lo ves, mira en <strong>Promociones</strong> o en <strong>spam</strong>.</p>
+			<p>En los días previos al taller recibirás dos cartas para preparar el viaje, y antes de la sesión, el enlace de Zoom.</p>
+			<p class="g-firma">Nos vemos en la primera etapa.<br />Ana</p>
+			<p class="g-prueba" data-prueba hidden>Modo prueba: la web de desarrollo todavía no está conectada a Stripe, así que no se ha hecho ningún cobro ni reserva.</p>
+		</div>
+		<p class="g-volver"><a href="/">Ir a la web de Ana</a></p>
+	</main>
+	<script is:inline>
+		(function () {
+			var q = new URLSearchParams(location.search);
+			if (q.has('prueba')) document.querySelector('[data-prueba]').hidden = false;
+			var id = q.get('session_id');
+			if (!id && !q.has('prueba')) return;
+			history.replaceState(null, '', location.pathname);
+			var clave = 'delsol-compra-' + (id || 'prueba');
+			try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, '1'); } catch (e) {}
+			addEventListener('load', function () {
+				setTimeout(function () {
+					(window.dataLayer = window.dataLayer || []).push({ event: 'reserva_taller', value: 65, currency: 'EUR' });
+					if (window.fbq) window.fbq('track', 'Purchase', { value: 65, currency: 'EUR', content_name: 'Iluminando la profundidad' });
+				}, 600);
+			});
+		})();
+	</script>
+	<style>
+		.gracias { min-height: 100vh; background: #f1ede9; color: #1e3147; padding: 32px 24px 64px; text-align: center; }
+		.g-marca { margin: 0 0 12vh; font: 400 0.8rem/1 'Inter', sans-serif; letter-spacing: 0.42em; color: #86632b; }
+		.g-caja { max-width: 34rem; margin: 0 auto; padding: 56px 32px; background: #fbf9f6; box-shadow: 0 20px 50px -30px rgb(30 49 71 / 0.25); }
+		.g-linea { width: 28px; height: 1px; margin: 0 auto 32px; background: #cba35c; }
+		.g-caja h1 { margin: 0 0 24px; font: 400 clamp(1.7rem, 5vw, 2.3rem)/1.25 'Playfair Display', serif; }
+		.g-caja p { margin: 0 0 20px; font: 300 1.05rem/1.85 'Inter', sans-serif; color: #3f4a57; }
+		.g-caja strong { font-weight: 500; color: #1e3147; }
+		.g-firma { font-family: 'Playfair Display', serif !important; font-style: italic; font-size: 1.2rem !important; color: #1e3147 !important; margin: 32px 0 0 !important; }
+		.g-prueba { margin-top: 28px !important; padding: 12px; background: #fff7e0; font-size: 0.85rem !important; }
+		.g-prueba[hidden] { display: none; }
+		.g-volver { margin-top: 40px; }
+		.g-volver a { font: 500 0.7rem/1 'Inter', sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #566475; }
+	</style>
+</Base>

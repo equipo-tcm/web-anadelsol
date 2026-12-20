@@ -25,6 +25,9 @@ Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA
 | Cuerpo de cada página (fase 1: HTML de la web de Replit) | `src/paginas/*.html` (la marca `<!--CABECERA-->` indica dónde va la cabecera común) |
 | Landing de las cartas (/descubre) y su página de gracias | `src/components/LandingCartas.astro`, `src/pages/descubre.astro`, `src/pages/descubre/gracias.astro` |
 | Alta en las cartas (POST /api/suscribir → Brevo) | `worker/index.ts` (`suscribir`). Secretos/variables en Cloudflare: `BREVO_API_KEY`, `BREVO_LISTA_CARTAS`, `BREVO_ATRIBUTOS` (producción y Previews por separado) |
+| Landing del taller (/iluminando-la-profundidad), condiciones y confirmación | `src/components/LandingTaller.astro`, `src/pages/iluminando-la-profundidad.astro`, `src/paginas/condiciones-taller.html`, `src/pages/reserva/confirmada.astro` |
+| Ediciones del taller (fecha, hora, cierre, precio, lista de Brevo) | `src/data/ediciones.json` (único sitio que se toca). El Worker deja visible solo la vigente según la fecha de cierre; sin hora → «Avísame» en vez de pago |
+| Pago (POST /api/checkout → Stripe) y webhook (POST /api/stripe-webhook → lista de inscritas de Brevo) | `worker/index.ts`. Secretos/variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `BREVO_LISTA_INSCRITAS` (prueba en Previews, real en producción) |
 | Cabecera y menú (iguales en todas las páginas) | `src/components/Cabecera.astro`, `src/lib/navegacion.ts` (menú y botón de acción de cada página) |
 | Estilos originales (Tailwind compilado de Replit) | `src/styles/original.css` (no se toca a mano) |
 | Ajustes de la versión estática | `src/styles/ajustes.css` |
@@ -42,7 +45,8 @@ Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA
 
 ## Reglas de trabajo
 - Se trabaja en ramas (`tipo/descripcion-corta`) o en `desarrollo`, y se llega a `main` **solo** con un pull request que Jorge aprueba. Jorge revisa la vista previa y fusiona; no hace de intermediario ni ejecuta comandos.
-- Antes de subir: `npm run check` en verde y revisión visual en local.
+- Antes de subir: `npm run check` en verde y revisión visual en local. `npm run build` ya incluye las comprobaciones.
+- Textos a medio decidir se marcan con «PENDIENTE DE VALIDAR»: en desarrollo es un aviso; en `main` la compilación falla, así que no pueden llegar a producción.
 - Producción y el dominio, solo con el visto bueno expreso de Jorge.
 - No añadas dependencias sin explicar el motivo en el commit.
 

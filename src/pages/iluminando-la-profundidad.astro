@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro';
+import LandingTaller from '../components/LandingTaller.astro';
+import { paginaDe } from '../lib/paginas';
+const p = paginaDe('/iluminando-la-profundidad');
+---
+<Base titulo={p.titulo} descripcion={p.descripcion} url={p.url} indexar={p.indexar}><LandingTaller /></Base>

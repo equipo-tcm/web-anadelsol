@@ -1,0 +1,751 @@
+---
+/**
+ * Landing 2: «Iluminando la profundidad», primera etapa de la expedición DEL SOL (20/12/2026).
+ *
+ * BORRADOR: Ana tiene pendiente redactar esta landing. Este texto está hecho con sus propias frases (carta 4
+ * y documento de lanzamiento) y con los datos cerrados (formato, duración, precio, fechas). Lo marcado con
+ * .pendiente necesita su validación; npm run check impide publicarlo en producción mientras siga marcado.
+ *
+ * Convocatorias: se pintan TODAS las de src/data/ediciones.json y el bloque «sin convocatoria». El Worker
+ * (worker/index.ts › convocatoria) deja solo la que toca según la fecha, sin JavaScript en el navegador.
+ */
+import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } from '../lib/ediciones';
+---
+
+<main id="contenido" class="taller">
+	<header class="lt-cabecera">
+		<a class="lt-marca" href="/">DEL SOL</a>
+	</header>
+
+	<section class="lt-hero" aria-labelledby="lt-titulo">
+		<img class="lt-sol" src="/img/acuarela-sol-720.webp" srcset="/img/acuarela-sol-720.webp 720w, /img/acuarela-sol-960.webp 960w" sizes="(min-width: 768px) 560px, 92vw" width="720" height="720" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
+		<div class="lt-hero__texto">
+			<p class="lt-etiqueta">Primera etapa de la expedición DEL SOL</p>
+			<h1 id="lt-titulo">{TALLER}</h1>
+			<p class="lt-concepto">Comprender cómo somos y qué nos mueve.</p>
+			<ul class="lt-datos" aria-label="Datos del taller">
+				<li>Online, por Zoom</li>
+				<li>2 horas en directo</li>
+				<li>65 €</li>
+			</ul>
+			<a class="lt-boton" href="#reserva">Ver la próxima salida <span aria-hidden="true">↓</span></a>
+		</div>
+	</section>
+
+	<article class="lt-texto">
+		<p class="lt-capital">Durante mucho tiempo he sentido curiosidad por entender por qué somos como somos. Por qué hay cosas que nos afectan tanto y otras que apenas nos rozan. Por qué, aun sabiendo lo que queremos, a veces hacemos justo lo contrario.</p>
+		<p>Por eso he preparado esta expedición. <strong>Iluminando la profundidad</strong> es su primera etapa: dos horas en directo para descubrir qué hay detrás de tu forma de actuar, de sentir y de relacionarte con los demás.</p>
+		<p>Lo haremos con una de las primeras herramientas que uso en mis acompañamientos. Una que, desde que la descubrí, creo que todo el mundo debería conocer.</p>
+		<p class="lt-cita">Puede que algunas cosas de tu vida a las que no les encontrabas sentido empiecen a tenerlo.</p>
+		<p>No se trata todavía de entrar en tu historia personal. Se trata de llevarte una base para comprender cómo funcionamos y qué hay detrás de nuestra forma de actuar. Desde ahí, el resto del camino se recorre de otra manera.</p>
+		<p class="lt-firma">Ana</p>
+	</article>
+
+	<section class="lt-viaje" aria-labelledby="lt-viaje-t">
+		<h2 id="lt-viaje-t">Cómo es el viaje</h2>
+		<ol class="lt-pasos">
+			<li>
+				<span class="lt-num" aria-hidden="true">1</span>
+				<h3>Reservas tu sitio</h3>
+				<p>Eliges la próxima salida y pagas tu plaza. Recibes la confirmación por email.</p>
+			</li>
+			<li>
+				<span class="lt-num" aria-hidden="true">2</span>
+				<h3>Dos cartas antes de salir</h3>
+				<p>En las dos semanas previas te llegan dos cartas solo para quienes vienen: un preliminar y un pequeño trabajo previo. Para que llegues con la mochila hecha.</p>
+			</li>
+			<li>
+				<span class="lt-num" aria-hidden="true">3</span>
+				<h3>El sábado, dos horas en directo</h3>
+				<p>Nos vemos por Zoom. Solo necesitas un rato tranquilo, conexión y tu propio cuaderno para ir tomando notas.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section id="reserva" class="lt-reserva" aria-labelledby="lt-reserva-t">
+		<h2 id="lt-reserva-t" class="lt-reserva__t">Próxima salida</h2>
+
+		{
+			ediciones.map((e) => (
+				<div class="lt-convocatoria" data-convocatoria data-edicion={e.id} data-cierre={e.cierre}>
+					<p class="lt-fecha">{fechaLarga(e)}</p>
+					<dl class="lt-ficha">
+						<div>
+							<dt>Hora</dt>
+							<dd>{e.hora ? `${e.hora} h (hora peninsular)` : 'Por confirmar'}</dd>
+						</div>
+						<div>
+							<dt>Formato</dt>
+							<dd>Online, por Zoom · 2 horas</dd>
+						</div>
+						<div>
+							<dt>Precio</dt>
+							<dd>{e.precio_eur} €</dd>
+						</div>
+						<div>
+							<dt>Inscripción</dt>
+							<dd>Hasta el {cierreLargo(e)}</dd>
+						</div>
+					</dl>
+
+					{reservable(e) ? (
+						<form class="lt-form" method="post" action="/api/checkout" data-form-reserva>
+							<input type="hidden" name="edicion" value={e.id} />
+							<label class="lt-check">
+								<input type="checkbox" name="condiciones" value="si" required />
+								<span>
+									He leído y acepto las <a href="/condiciones-taller">condiciones del taller</a> y la <a href="/politica-privacidad">política de privacidad</a>.
+								</span>
+							</label>
+							<label class="lt-check">
+								<input type="checkbox" name="grabacion" value="si" required />
+								<span>Sé que la sesión se graba solo para uso interno de Ana y que la grabación no se comparte con nadie.</span>
+							</label>
+							<button type="submit">
+								Reservar mi sitio · {e.precio_eur} €
+							</button>
+							<p class="lt-micro">El pago se hace en una página segura de Stripe. Al terminar, recibes la confirmación por email.</p>
+						</form>
+					) : (
+						<div class="lt-aviso">
+							<p>La hora de esta salida está por confirmar, así que todavía no se puede reservar.</p>
+							<a class="lt-boton lt-boton--claro" href="#avisame">Avísame cuando abra</a>
+						</div>
+					)}
+				</div>
+			))
+		}
+
+		<div class="lt-sin" data-sin-convocatoria>
+			<p class="lt-fecha">Ahora mismo no hay inscripciones abiertas</p>
+			<p>Hago este viaje cada mes. En cuanto abra la próxima salida, te aviso por email.</p>
+			<a class="lt-boton lt-boton--claro" href="#avisame">Avísame cuando abra</a>
+		</div>
+
+		<p class="lt-error" role="alert" data-error-reserva hidden>
+			No se ha podido iniciar el pago. Marca las dos casillas y vuelve a intentarlo. Si se repite, escríbeme por <a href="https://wa.me/34694223991">WhatsApp</a>.
+		</p>
+		<p class="lt-info" role="status" data-cancelado hidden>Has salido del pago sin terminar. Tu sitio no está reservado todavía: puedes volver a intentarlo cuando quieras.</p>
+	</section>
+
+	<section id="avisame" class="lt-avisame" aria-labelledby="lt-avisame-t">
+		<h2 id="lt-avisame-t">¿No es tu momento?</h2>
+		<p>Si ya recibes mis cartas, no tienes que hacer nada: te escribiré cuando abra cada salida. Si todavía no, déjame tu email y empezarás por la primera carta.</p>
+		<form class="lt-form lt-form--fila" method="post" action="/api/suscribir">
+			<label class="lt-label" for="lt-email">Tu dirección de email</label>
+			<div class="lt-fila">
+				<input id="lt-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="tu@email.com" />
+				<button type="submit">Avísame</button>
+			</div>
+			<label class="lt-check">
+				<input type="checkbox" name="consentimiento" value="si" required />
+				<span>Acepto recibir las cartas y otras comunicaciones de DEL SOL por email, y la <a href="/politica-privacidad">política de privacidad</a>.</span>
+			</label>
+			<div class="lt-trampa" aria-hidden="true"><label>No rellenes este campo <input type="text" name="web" tabindex="-1" autocomplete="off" /></label></div>
+			<input type="hidden" name="t" value="" />
+			<input type="hidden" name="origen" value="landing-taller" />
+		</form>
+	</section>
+
+	<section class="lt-ana" aria-labelledby="lt-ana-t">
+		<img src="/media/ana-colmena.webp" width="720" height="1280" alt="Ana G. González, neurocoach emocional" loading="lazy" decoding="async" />
+		<div>
+			<h2 id="lt-ana-t">Quién te acompaña</h2>
+			<p>Soy Ana G. González. Hoy acompaño a otras personas desde la vivencia, la conciencia y el respeto profundo por cada proceso.</p>
+			<ul>
+				<li>Neurocoach y experta en inteligencia emocional certificada por EMOCIONA (spin-off de la Universidad de Granada).</li>
+				<li>Formadora en Disciplina Positiva para familias.</li>
+				<li>Especializada en maternidad consciente y regulación emocional.</li>
+				<li>Enfoque cercano, sin juicio y adaptado a cada proceso.</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="lt-dudas" aria-labelledby="lt-dudas-t">
+		<h2 id="lt-dudas-t">Dudas</h2>
+		<details name="dudas-taller" open>
+			<summary>¿Es para mí?</summary>
+			<p>Está abierto a cualquier persona con curiosidad por entender cómo funciona por dentro. No hace falta experiencia previa ni tener nada resuelto.</p>
+		</details>
+		<details name="dudas-taller">
+			<summary>¿Qué necesito?</summary>
+			<p>Un ordenador o móvil con Zoom, conexión a internet, un rato tranquilo de dos horas y tu propio cuaderno. No hay fichas: lo importante lo vas a escribir tú.</p>
+		</details>
+		<details name="dudas-taller">
+			<summary>¿Se graba la sesión?</summary>
+			<p>Sí, pero solo para uso interno mío. La grabación no se envía ni se comparte con las personas que participan ni con nadie más.</p>
+		</details>
+		<details name="dudas-taller">
+			<summary>¿Y si al final no puedo asistir?</summary>
+			<p class="pendiente">PENDIENTE DE VALIDAR: política de cancelación (el documento de lanzamiento la plantea «sin devolución», pendiente de revisión legal; propuesta: la plaza pasa a la siguiente edición).</p>
+		</details>
+		<details name="dudas-taller">
+			<summary>¿Cómo recibo el enlace de Zoom?</summary>
+			<p>Por email, antes del taller, junto con la información práctica para conectarte.</p>
+		</details>
+		<details name="dudas-taller">
+			<summary>Tengo otra duda</summary>
+			<p>Escríbeme por <a href="https://wa.me/34694223991">WhatsApp</a> o a <a href="mailto:hola@anadelsol.es">hola@anadelsol.es</a> y te respondo dentro de mi horario profesional.</p>
+		</details>
+	</section>
+
+	<footer class="lt-pie">
+		<p>Ana G. González · DEL SOL</p>
+		<nav aria-label="Legal">
+			<a href="/condiciones-taller">Condiciones del taller</a>
+			<a href="/aviso-legal">Aviso legal</a>
+			<a href="/politica-privacidad">Política de privacidad</a>
+			<a href="/politica-cookies" data-cookies>Cookies</a>
+		</nav>
+	</footer>
+</main>
+
+<script is:inline>
+	(function () {
+		var q = new URLSearchParams(location.search);
+		var mostrar = function (sel) {
+			var el = document.querySelector(sel);
+			if (el) { el.hidden = false; document.getElementById('reserva').scrollIntoView(); }
+		};
+		if (q.has('error')) mostrar('[data-error-reserva]');
+		if (q.has('cancelado')) mostrar('[data-cancelado]');
+		document.querySelectorAll('form').forEach(function (f) {
+			if (f.t) f.t.value = String(Date.now());
+			f.addEventListener('submit', function () {
+				var b = f.querySelector('button[type=submit]');
+				if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
+				if (f.matches('[data-form-reserva]') && window.fbq) window.fbq('track', 'InitiateCheckout', { value: 65, currency: 'EUR' });
+				(window.dataLayer = window.dataLayer || []).push({ event: f.matches('[data-form-reserva]') ? 'inicio_reserva' : 'aviso_convocatoria' });
+			});
+		});
+	})();
+</script>
+
+<style>
+	.taller {
+		--crema: #f1ede9;
+		--papel: #fbf9f6;
+		--navy: #1e3147;
+		--oro: #cba35c;
+		--oro-texto: #86632b;
+		--gris: #55606d;
+		background: var(--crema);
+		color: var(--navy);
+		overflow-x: hidden;
+		font-family: 'Inter', sans-serif;
+	}
+	.taller h2 {
+		margin: 0 0 28px;
+		font: 400 clamp(1.7rem, 4.5vw, 2.3rem) / 1.2 'Playfair Display', serif;
+		color: var(--navy);
+		text-align: center;
+	}
+	.lt-cabecera {
+		padding: 28px 24px 0;
+		text-align: center;
+	}
+	.lt-marca {
+		font: 400 0.8rem/1 'Inter', sans-serif;
+		letter-spacing: 0.42em;
+		color: var(--oro-texto);
+		text-decoration: none;
+	}
+
+	/* Cabecera */
+	.lt-hero {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-height: min(86vh, 760px);
+		padding: 48px 24px 72px;
+		text-align: center;
+	}
+	.lt-sol {
+		position: absolute;
+		inset: 50% auto auto 50%;
+		width: min(560px, 92vw);
+		height: auto;
+		transform: translate(-50%, -50%);
+		opacity: 0.4;
+		pointer-events: none;
+	}
+	.lt-hero__texto {
+		position: relative;
+		max-width: 42rem;
+	}
+	.lt-etiqueta {
+		margin: 0 0 22px;
+		font: 500 0.7rem/1.4 'Inter', sans-serif;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--oro-texto);
+	}
+	.lt-hero h1 {
+		margin: 0 0 18px;
+		font: 400 clamp(2.4rem, 7vw, 4.2rem) / 1.08 'Playfair Display', serif;
+		text-wrap: balance;
+	}
+	.lt-concepto {
+		margin: 0 0 32px;
+		font: italic 400 clamp(1.2rem, 3.4vw, 1.5rem) / 1.5 'Playfair Display', serif;
+		color: var(--navy);
+	}
+	.lt-datos {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 26px;
+		margin: 0 0 40px;
+		padding: 0;
+		list-style: none;
+		font: 400 0.95rem/1.4 'Inter', sans-serif;
+		color: var(--gris);
+	}
+	.lt-datos li + li::before {
+		content: '·';
+		margin-right: 26px;
+		margin-left: -26px;
+		color: var(--oro);
+		position: relative;
+		left: 13px;
+	}
+	.lt-boton {
+		display: inline-block;
+		padding: 14px 28px;
+		border: 1px solid var(--navy);
+		background: var(--navy);
+		font: 500 0.72rem/1 'Inter', sans-serif;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: #fff;
+		text-decoration: none;
+		transition: background-color 0.2s;
+	}
+	.lt-boton:hover {
+		background: #162637;
+	}
+	.lt-boton--claro {
+		background: transparent;
+		color: var(--navy);
+		border-color: rgb(30 49 71 / 0.4);
+	}
+	.lt-boton--claro:hover {
+		background: rgb(255 255 255 / 0.6);
+		border-color: var(--navy);
+	}
+
+	/* Texto de Ana */
+	.lt-texto {
+		max-width: 38rem;
+		margin: 0 auto;
+		padding: 56px 32px 64px;
+		background: var(--papel);
+		box-shadow: 0 20px 50px -30px rgb(30 49 71 / 0.25);
+		font: 300 1.08rem/1.95 'Inter', sans-serif;
+		color: #3f4a57;
+	}
+	@media (min-width: 640px) {
+		.lt-texto {
+			padding: 72px 64px 80px;
+		}
+	}
+	.lt-texto p {
+		margin: 0 0 1.5em;
+	}
+	.lt-texto strong {
+		font-weight: 500;
+		color: var(--navy);
+	}
+	.lt-capital::first-letter {
+		float: left;
+		margin: 6px 10px 0 0;
+		font: 400 3.4rem/0.8 'Playfair Display', serif;
+		color: var(--oro-texto);
+	}
+	.lt-cita {
+		padding: 0.4em 0;
+		font: italic 400 1.4rem/1.5 'Playfair Display', serif;
+		color: var(--navy);
+		text-align: center;
+	}
+	.lt-firma {
+		margin: 0 !important;
+		font: italic 400 1.3rem/1 'Playfair Display', serif;
+		color: var(--navy);
+	}
+
+	/* Cómo es el viaje */
+	.lt-viaje {
+		max-width: 64rem;
+		margin: 0 auto;
+		padding: 96px 24px 40px;
+	}
+	.lt-pasos {
+		display: grid;
+		gap: 36px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	@media (min-width: 860px) {
+		.lt-pasos {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+	.lt-pasos li {
+		text-align: center;
+		padding: 0 8px;
+	}
+	.lt-num {
+		display: inline-grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		margin-bottom: 18px;
+		border: 1px solid var(--oro);
+		border-radius: 50%;
+		font: 400 1.2rem/1 'Playfair Display', serif;
+		color: var(--oro-texto);
+	}
+	.lt-pasos h3 {
+		margin: 0 0 10px;
+		font: 400 1.25rem/1.3 'Playfair Display', serif;
+		color: var(--navy);
+	}
+	.lt-pasos p {
+		margin: 0;
+		font: 300 1rem/1.8 'Inter', sans-serif;
+		color: var(--gris);
+	}
+
+	/* Reserva */
+	.lt-reserva {
+		max-width: 40rem;
+		margin: 64px auto 0;
+		padding: 56px 28px;
+		background: var(--navy);
+		color: #fff;
+		scroll-margin-top: 24px;
+	}
+	body.con-barra .lt-reserva {
+		scroll-margin-top: 46px;
+	}
+	@media (min-width: 640px) {
+		.lt-reserva {
+			padding: 64px 56px;
+		}
+	}
+	.lt-reserva .lt-reserva__t {
+		margin-bottom: 8px;
+		font: 500 0.72rem/1 'Inter', sans-serif;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: #e2c590;
+	}
+	.lt-fecha {
+		margin: 0 0 28px;
+		font: 400 clamp(1.6rem, 5vw, 2.1rem) / 1.25 'Playfair Display', serif;
+		text-align: center;
+		color: #fff;
+	}
+	.lt-fecha::first-letter {
+		text-transform: uppercase;
+	}
+	.lt-ficha {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 18px 24px;
+		margin: 0 0 32px;
+		padding: 24px 0;
+		border-top: 1px solid rgb(255 255 255 / 0.15);
+		border-bottom: 1px solid rgb(255 255 255 / 0.15);
+	}
+	.lt-ficha dt {
+		margin-bottom: 4px;
+		font: 500 0.66rem/1 'Inter', sans-serif;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: #e2c590;
+	}
+	.lt-ficha dd {
+		margin: 0;
+		font: 300 1rem/1.5 'Inter', sans-serif;
+		color: #fff;
+	}
+	.lt-form .lt-check {
+		display: flex;
+		gap: 10px;
+		align-items: flex-start;
+		margin-bottom: 14px;
+		font: 300 0.92rem/1.6 'Inter', sans-serif;
+	}
+	.lt-reserva .lt-check {
+		color: rgb(255 255 255 / 0.85);
+	}
+	.lt-check input {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		margin-top: 4px;
+		accent-color: var(--oro);
+	}
+	.lt-check a {
+		color: inherit;
+		text-decoration: underline;
+	}
+	.lt-reserva button {
+		width: 100%;
+		margin-top: 10px;
+		padding: 18px 24px;
+		border: 0;
+		background: var(--oro);
+		color: var(--navy);
+		font: 600 0.8rem/1 'Inter', sans-serif;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		cursor: pointer;
+		transition: background-color 0.2s;
+	}
+	.lt-reserva button:hover {
+		background: #d8b678;
+	}
+	.lt-reserva button:disabled {
+		opacity: 0.7;
+		cursor: progress;
+	}
+	.lt-micro {
+		margin: 14px 0 0;
+		font: 300 0.85rem/1.6 'Inter', sans-serif;
+		color: rgb(255 255 255 / 0.75);
+		text-align: center;
+	}
+	.lt-aviso,
+	.lt-sin {
+		text-align: center;
+		font: 300 1rem/1.8 'Inter', sans-serif;
+		color: rgb(255 255 255 / 0.85);
+	}
+	.lt-aviso p,
+	.lt-sin p {
+		margin: 0 0 24px;
+	}
+	.lt-reserva .lt-boton--claro {
+		color: #fff;
+		border-color: rgb(255 255 255 / 0.5);
+	}
+	.lt-reserva .lt-boton--claro:hover {
+		background: rgb(255 255 255 / 0.08);
+		border-color: #fff;
+	}
+	/* Sin el Worker (vista local con astro preview) se verían todas: se separan */
+	.lt-convocatoria + .lt-convocatoria,
+	.lt-convocatoria + .lt-sin {
+		margin-top: 48px;
+		padding-top: 48px;
+		border-top: 1px dashed rgb(255 255 255 / 0.25);
+	}
+	.lt-error,
+	.lt-info {
+		margin: 24px 0 0;
+		padding: 14px 16px;
+		background: #fff;
+		color: #8c1d18;
+		border-left: 3px solid #b3261e;
+		font: 400 0.95rem/1.6 'Inter', sans-serif;
+	}
+	.lt-info {
+		color: var(--navy);
+		border-left-color: var(--oro);
+	}
+	.lt-error[hidden],
+	.lt-info[hidden] {
+		display: none;
+	}
+	.lt-error a {
+		color: inherit;
+	}
+
+	/* Avísame */
+	.lt-avisame {
+		max-width: 38rem;
+		margin: 0 auto;
+		padding: 88px 24px 40px;
+		text-align: center;
+	}
+	.lt-avisame > p {
+		margin: 0 0 32px;
+		font: 300 1.02rem/1.85 'Inter', sans-serif;
+		color: var(--gris);
+	}
+	.lt-form--fila {
+		text-align: left;
+	}
+	.lt-label {
+		display: block;
+		margin-bottom: 10px;
+		font: 500 0.72rem/1 'Inter', sans-serif;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+	.lt-fila {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin-bottom: 16px;
+	}
+	@media (min-width: 560px) {
+		.lt-fila {
+			flex-direction: row;
+		}
+	}
+	.lt-fila input {
+		flex: 1;
+		min-width: 0;
+		padding: 16px 18px;
+		border: 1px solid rgb(30 49 71 / 0.35);
+		background: #fff;
+		font: 400 1rem/1.2 'Inter', sans-serif;
+		color: var(--navy);
+	}
+	.lt-fila button {
+		padding: 16px 24px;
+		border: 1px solid var(--navy);
+		background: transparent;
+		color: var(--navy);
+		font: 500 0.75rem/1 'Inter', sans-serif;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+	.lt-fila button:hover {
+		background: var(--navy);
+		color: #fff;
+	}
+	.lt-avisame .lt-check {
+		color: var(--gris);
+	}
+	.lt-avisame .lt-check a {
+		color: var(--navy);
+	}
+	.lt-trampa {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	/* Ana */
+	.lt-ana {
+		display: grid;
+		gap: 36px;
+		align-items: center;
+		max-width: 60rem;
+		margin: 0 auto;
+		padding: 96px 24px 40px;
+	}
+	@media (min-width: 820px) {
+		.lt-ana {
+			grid-template-columns: 2fr 3fr;
+		}
+	}
+	.lt-ana img {
+		width: 100%;
+		max-width: 340px;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		justify-self: center;
+	}
+	.lt-ana h2 {
+		text-align: left;
+	}
+	.lt-ana p {
+		margin: 0 0 20px;
+		font: 300 1.05rem/1.85 'Inter', sans-serif;
+		color: #3f4a57;
+	}
+	.lt-ana ul {
+		margin: 0;
+		padding-left: 18px;
+		list-style: disc;
+		font: 300 0.98rem/1.8 'Inter', sans-serif;
+		color: var(--gris);
+	}
+	.lt-ana li::marker {
+		color: var(--oro);
+	}
+
+	/* Dudas */
+	.lt-dudas {
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: 88px 24px 96px;
+	}
+	.lt-dudas details {
+		border-bottom: 1px solid rgb(30 49 71 / 0.12);
+	}
+	.lt-dudas summary {
+		position: relative;
+		padding: 20px 36px 20px 0;
+		list-style: none;
+		cursor: pointer;
+		font: 400 1.15rem/1.4 'Playfair Display', serif;
+		color: var(--navy);
+	}
+	.lt-dudas summary::-webkit-details-marker {
+		display: none;
+	}
+	.lt-dudas summary::after {
+		content: '+';
+		position: absolute;
+		right: 4px;
+		top: 18px;
+		font: 300 1.4rem/1 'Inter', sans-serif;
+		color: var(--oro-texto);
+	}
+	.lt-dudas details[open] summary::after {
+		content: '–';
+	}
+	.lt-dudas details p {
+		margin: 0 0 22px;
+		font: 300 1rem/1.85 'Inter', sans-serif;
+		color: #3f4a57;
+	}
+	.lt-dudas a {
+		color: var(--navy);
+	}
+	.pendiente {
+		padding: 10px 12px;
+		background: #fff3cd;
+		border-left: 3px solid #e0a800;
+		font-weight: 500 !important;
+	}
+
+	.lt-pie {
+		padding: 32px 24px 48px;
+		border-top: 1px solid rgb(30 49 71 / 0.08);
+		text-align: center;
+	}
+	.lt-pie p {
+		margin: 0 0 12px;
+		font: 400 0.95rem/1.6 'Playfair Display', serif;
+		color: var(--navy);
+	}
+	.lt-pie nav {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px 28px;
+	}
+	.lt-pie a {
+		color: #566475;
+		font: 400 0.68rem/1.6 'Inter', sans-serif;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		text-decoration: none;
+	}
+	.lt-pie a:hover {
+		color: var(--oro-texto);
+	}
+</style>

@@ -22,6 +22,14 @@ for (const f of html) {
 	const imgs = h.match(/<img [^>]*>/g) ?? [];
 	for (const i of imgs) if (!/ alt="/.test(i)) errores.push(`${f}: imagen sin alt`);
 }
+// Textos pendientes de validar: se avisa en desarrollo y se bloquea la compilación de producción (rama main)
+const todos = [...html.map((f) => `dist/${f}`), ...readdirSync('dist', { recursive: true }).filter((f) => String(f).endsWith('.html') && String(f).includes('/')).map((f) => `dist/${f}`)];
+const pendientes = todos.filter((f) => readFileSync(f, 'utf8').includes('PENDIENTE DE VALIDAR'));
+if (pendientes.length) {
+	const msg = `textos «PENDIENTE DE VALIDAR» en: ${pendientes.map((f) => f.replace('dist/', '')).join(', ')}`;
+	if (process.env.WORKERS_CI_BRANCH === 'main') errores.push(`${msg} (no se puede publicar en producción)`);
+	else avisos.push(msg);
+}
 for (const a of ['robots.txt', 'sitemap.xml', 'llms.txt', '404.html']) if (!existsSync(`dist/${a}`)) errores.push(`falta ${a}`);
 const robots = readFileSync('dist/robots.txt', 'utf8');
 for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) if (!robots.includes(bot)) errores.push(`robots.txt sin ${bot}`);

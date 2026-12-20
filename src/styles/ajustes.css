@@ -169,3 +169,5 @@ body.con-barra #sobre-mi { scroll-margin-top: 172px; }
 	#contenido.pt-36 { padding-top: 128px; }
 }
 .cl-error[hidden] { display: none; }
+/* Marca de texto pendiente de validar (npm run check impide publicarlo en producción) */
+.pendiente-legal { padding: 10px 12px; background: #fff3cd; border-left: 3px solid #e0a800; font-weight: 500; color: #5c4400; }

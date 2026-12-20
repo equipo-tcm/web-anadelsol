@@ -64,6 +64,24 @@ export const paginas: Pagina[] = [
 		resumen: 'Entrada a las cuatro cartas gratuitas de Ana por email (landing de la bio de Instagram).',
 	},
 	{
+		url: '/iluminando-la-profundidad',
+		archivo: '',
+		titulo: 'Iluminando la profundidad · Taller online · DEL SOL',
+		descripcion:
+			'Primera etapa de la expedición DEL SOL: dos horas en directo por Zoom para comprender cómo somos y qué nos mueve. 65 €. Próxima salida e inscripción.',
+		indexar: true,
+		resumen: 'Taller online de 2 horas por Zoom, 65 €, primera etapa de la expedición DEL SOL. Fechas e inscripción.',
+	},
+	{
+		url: '/condiciones-taller',
+		archivo: 'condiciones-taller',
+		titulo: 'Condiciones del taller · Ana G. González · DEL SOL',
+		descripcion:
+			'Condiciones de inscripción en el taller online Iluminando la profundidad: qué incluye, precio y pago, inscripción, cancelaciones, grabación y datos.',
+		indexar: true,
+		resumen: 'Condiciones del taller Iluminando la profundidad.',
+	},
+	{
 		url: '/trabaja-conmigo',
 		archivo: 'trabaja-conmigo',
 		titulo: '¿Qué necesitas ahora? · Ana G. González · DEL SOL',
