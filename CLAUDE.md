@@ -3,7 +3,7 @@
 Web de Ana G. González · DEL SOL (anadelsol.es). Piloto del proceso **Web vIvA** de The Chief Marketing: la web del cliente como parte de su sistema de marketing, construida desde su memoria y conectada con ella.
 
 ## La memoria manda
-- **Memoria TCM, proyecto `anadelsol`.** Lo único que manda para decidir qué cuenta la web son las **respuestas validadas** de esa memoria (léelas con `contexto` antes de producir nada).
+- **Memoria TCM, conector «Memoria TCM», cliente `102` (Ana Del Sol).** Lo único que manda para decidir qué cuenta la web son las **respuestas validadas** de esa memoria (léelas con `contexto` antes de producir nada).
 - Nunca inventes precios, servicios, cifras, credenciales ni testimonios. Si un dato no está validado en la memoria ni publicado ya en la web, no va.
 - Lo que se saque de la web o de documentos se guarda en la memoria como **hipótesis** (`responder`, estado `hipotesis`, con fuente). Nunca se valida desde aquí: valida una persona.
 - Hoy (19/12/2026) la memoria solo tiene hipótesis sacadas de la web actual. Mientras no haya respuestas validadas, la web mantiene lo que ya estaba publicado.
