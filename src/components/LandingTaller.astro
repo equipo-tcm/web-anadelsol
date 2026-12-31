@@ -26,7 +26,7 @@ import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } fr
 			<ul class="lt-datos" aria-label="Datos del taller">
 				<li>Online, por Zoom</li>
 				<li>2 horas en directo</li>
-				<li>65 €</li>
+				<li>65 €, IVA incluido</li>
 			</ul>
 			<a class="lt-boton" href="#reserva">Ver la próxima salida <span aria-hidden="true">↓</span></a>
 		</div>
@@ -80,13 +80,14 @@ import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } fr
 						</div>
 						<div>
 							<dt>Precio</dt>
-							<dd>{e.precio_eur} €</dd>
+							<dd>{e.precio_eur} €, IVA incluido</dd>
 						</div>
 						<div>
 							<dt>Inscripción</dt>
 							<dd>Hasta el {cierreLargo(e)}</dd>
 						</div>
 					</dl>
+					<p class="lt-confirmada">Esta salida está confirmada: el viaje se hace, seamos los que seamos.</p>
 
 					{reservable(e) ? (
 						<form class="lt-form" method="post" action="/api/checkout" data-form-reserva>
@@ -99,7 +100,7 @@ import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } fr
 							</label>
 							<label class="lt-check">
 								<input type="checkbox" name="grabacion" value="si" required />
-								<span>Sé que la sesión se graba solo para uso interno de Ana y que la grabación no se comparte con nadie.</span>
+								<span>Acepto que la sesión se grabe solo para que Ana pueda analizarla después. La grabación no se comparte con nadie.</span>
 							</label>
 							<button type="submit">
 								Reservar mi sitio · {e.precio_eur} €
@@ -118,7 +119,7 @@ import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } fr
 
 		<div class="lt-sin" data-sin-convocatoria>
 			<p class="lt-fecha">Ahora mismo no hay inscripciones abiertas</p>
-			<p>Hago este viaje cada mes. En cuanto abra la próxima salida, te aviso por email.</p>
+			<p>Quiero hacer este viaje a menudo, pero aún no puedo prometerte fechas. En cuanto abra la próxima salida, te aviso por email.</p>
 			<a class="lt-boton lt-boton--claro" href="#avisame">Avísame cuando abra</a>
 		</div>
 
@@ -173,11 +174,11 @@ import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } fr
 		</details>
 		<details name="dudas-taller">
 			<summary>¿Se graba la sesión?</summary>
-			<p>Sí, pero solo para uso interno mío. La grabación no se envía ni se comparte con las personas que participan ni con nadie más.</p>
+			<p>Sí, pero solo para que yo pueda analizar la sesión después. Es un espacio íntimo, así que la grabación no se comparte con nadie, tampoco con quienes participan.</p>
 		</details>
 		<details name="dudas-taller">
 			<summary>¿Y si al final no puedo asistir?</summary>
-			<p class="pendiente">PENDIENTE DE VALIDAR: política de cancelación (el documento de lanzamiento la plantea «sin devolución», pendiente de revisión legal; propuesta: la plaza pasa a la siguiente edición).</p>
+			<p>Si me avisas al menos una semana antes, elige lo que prefieras: te devuelvo el dinero o paso tu plaza a la siguiente salida. Si te surge un imprevisto más tarde, no pierdes tu sitio: lo pasamos a la siguiente salida, sin tener que dar explicaciones.</p>
 		</details>
 		<details name="dudas-taller">
 			<summary>¿Cómo recibo el enlace de Zoom?</summary>
@@ -187,6 +188,13 @@ import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } fr
 			<summary>Tengo otra duda</summary>
 			<p>Escríbeme por <a href="https://wa.me/34694223991">WhatsApp</a> o a <a href="mailto:hola@anadelsol.es">hola@anadelsol.es</a> y te respondo dentro de mi horario profesional.</p>
 		</details>
+	</section>
+
+	<section class="lt-avisame lt-compartir" aria-labelledby="lt-compartir-t">
+		<h2 id="lt-compartir-t">¿Y las próximas salidas?</h2>
+		<p>Quiero hacer este viaje a menudo, porque creo que a todo el mundo le vendría bien. Aún no puedo prometerte fechas, pero cuantas más personas se animen, antes habrá otra salida.</p>
+		<p>¿Conoces a alguien a quien le haría bien? Pásale <a href="/descubre?utm_source=compartir">este enlace</a> y empezará el viaje igual que tú, con la primera carta.</p>
+		<a class="lt-boton lt-boton--claro" href="https://wa.me/?text=He%20encontrado%20un%20viaje%20un%20poco%20especial%20y%20me%20he%20acordado%20de%20ti.%20Empieza%20con%20cuatro%20cartas%20gratis%20por%20email%3A%20https%3A%2F%2Fanadelsol.es%2Fdescubre%3Futm_source%3Dcompartir" target="_blank" rel="noopener">Compartir por WhatsApp</a>
 	</section>
 
 	<footer class="lt-pie">
@@ -715,6 +723,8 @@ import { ediciones, TALLER, fechaLarga, fechaCorta, cierreLargo, reservable } fr
 	.lt-dudas a {
 		color: var(--navy);
 	}
+	.lt-confirmada { margin: 20px 0 28px; font-weight: 500; text-align: center; }
+	.lt-compartir a:not(.lt-boton) { text-decoration: underline; }
 	.pendiente {
 		padding: 10px 12px;
 		background: #fff3cd;
