@@ -20,11 +20,13 @@ Guarda este email: es el mismo enlace mañana.
 
 **Antes de empezar:**
 - Busca un sitio tranquilo donde puedas estar sin interrupciones.
-- Ten a mano tu cuaderno y algo para escribir.
+- Ten a mano tu diario de viaje, un bolígrafo, tu bebida favorita y una vela.
 - Entra cinco minutos antes por si hay que ajustar audio o cámara.
 
-Como sabes, la sesión se graba solo para uso interno y la grabación no se comparte con nadie.
+Como sabes, la sesión se graba solo para que yo pueda analizarla después. La grabación no se comparte con nadie.
 
 Te espero con el farolillo encendido.
+
+Un abrazo,
 
 Ana
